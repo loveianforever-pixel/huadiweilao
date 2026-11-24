@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>画地为牢</title>
+<style>
+:root{
+  --paper:#F7F2E5; --paper2:#FFFDF5; --ink:#26251F; --ink2:#5A5548;
+  --green:#3B4A3F; --yellow:#F2C230; --pink:#E5678B; --brick:#C74B32;
+  --teal:#2E8B86; --blue:#A7C7D7; --brown:#BAA588; --muted:#9C917A;
+  --hand:"Kaiti SC","STKaiti","KaiTi","楷体","楷体_GB2312","Comic Sans MS","Segoe Print",cursive;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:var(--hand);color:var(--ink);background:#E9E1CD;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background-image:radial-gradient(#0000000c 1px,transparent 1px),radial-gradient(#00000008 1px,transparent 1px);
+  background-size:8px 8px,15px 15px;background-position:0 0,5px 7px;user-select:none;-webkit-user-select:none}
+#phone{position:relative;width:390px;height:min(844px,97vh);min-width:0;max-width:100%;border:3px solid var(--ink);border-radius:30px;
+  box-shadow:10px 12px 0 #00000018,0 0 0 7px #fffdf5;overflow:hidden;background:var(--paper)}
+@media (max-width:520px){#phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}body{background:var(--paper)}}
+#app{position:absolute;inset:0;overflow:hidden;background:var(--paper);
+  background-image:radial-gradient(#8a7d5a1c .7px,transparent .7px),linear-gradient(108deg,#ffffff66,transparent 62%);
+  background-size:9px 9px,100% 100%}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:16px 18px 18px;min-width:0}
+.screen.on{display:flex}
+/* ---------- 手绘通用件 ---------- */
+.h1{font-size:33px;font-weight:700;margin:0;letter-spacing:2px;transform:rotate(-1.4deg);line-height:1.15}
+.h1 .sub{display:block;font-size:14px;font-weight:400;letter-spacing:1px;color:var(--ink2);margin-top:6px;transform:rotate(.8deg)}
+.h2{font-size:24px;font-weight:700;margin:0;letter-spacing:2px;transform:rotate(-1deg)}
+.underline{height:9px;margin-top:2px;width:132px;background:
+  radial-gradient(ellipse at 50% 100%,transparent 62%,var(--yellow) 64%,var(--yellow) 78%,transparent 80%) 0 0/18px 9px repeat-x;
+  transform:rotate(-1.4deg);opacity:.9}
+.btn{font-family:var(--hand);font-size:19px;color:var(--ink);background:var(--paper2);border:2.6px solid var(--ink);
+  border-radius:255px 14px 225px 16px/16px 225px 14px 255px;padding:10px 22px;cursor:pointer;
+  box-shadow:3px 3px 0 var(--ink);transform:rotate(-.8deg);transition:transform .1s,box-shadow .1s;letter-spacing:1px}
+.btn:active{transform:translate(3px,3px) rotate(-.8deg);box-shadow:0 0 0 var(--ink)}
+.btn.primary{background:var(--yellow);font-size:22px;padding:12px 26px}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.small{font-size:15px;padding:7px 13px}
+.btn.ghost{background:transparent;box-shadow:2px 2px 0 var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.card{background:var(--paper2);border:2.8px solid var(--ink);
+  border-radius:255px 12px 225px 14px/14px 225px 12px 255px;padding:16px;box-shadow:4px 4px 0 #00000020;transform:rotate(-.5deg)}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;min-height:34px}
+.back{border:0;background:transparent;font-family:var(--hand);font-size:16px;color:var(--ink);cursor:pointer;padding:4px}
+.scroll{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 4px 20px;scrollbar-width:thin}
+.scroll::-webkit-scrollbar{width:5px}.scroll::-webkit-scrollbar-thumb{background:#0002;border-radius:5px}
+.foot{display:flex;gap:10px;justify-content:center;padding-top:12px;flex-wrap:wrap}
+.tape{position:absolute;width:74px;height:21px;background:#F2C23088;border-left:1px dashed #0003;border-right:1px dashed #0003;
+  clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.mini{font-size:13px;color:var(--ink2);letter-spacing:.5px}
+.stamp{display:inline-block;border:2px solid var(--brick);color:var(--brick);font-size:12px;padding:2px 7px;
+  border-radius:60% 40% 55% 45%/45% 55% 40% 60%;transform:rotate(-9deg);letter-spacing:1px;opacity:.85}
+.note{font-size:13px;color:var(--ink2);transform:rotate(-1deg)}
+/* ---------- 首页 ---------- */
+#scr-home{padding-top:20px}
+.home-head{position:relative;padding-left:4px}
+.scene-wrap{position:relative;margin:6px 0 0;display:flex;justify-content:center;align-items:center;flex:1 1 auto;min-height:0}
+#homeCv{width:100%;max-width:350px;height:auto;display:block}
+.home-actions{display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:6px}
+.home-row{display:flex;gap:9px}
+.home-meta{display:flex;gap:12px;align-items:center;font-size:12.5px;color:var(--muted);border-top:1.5px dashed #0002;padding-top:9px;width:100%;justify-content:center;flex-wrap:wrap}
+.sfxbtn{font-size:12px;color:var(--muted);background:transparent;border:0;font-family:var(--hand);cursor:pointer;padding:0 2px;white-space:nowrap}
+/* ---------- 关卡页 ---------- */
+.lv{display:flex;align-items:center;gap:12px;margin-bottom:11px;padding:11px 13px;cursor:pointer;position:relative}
+.lv.locked{opacity:.5;filter:grayscale(.6);cursor:default}
+.lv .no{font-size:27px;font-weight:700;width:38px;text-align:center;transform:rotate(-5deg);flex:0 0 auto}
+.lv .info{flex:1;min-width:0}
+.lv .nm{font-size:19px;font-weight:700;letter-spacing:1px}
+.lv .ds{font-size:12.5px;color:var(--ink2);margin-top:3px;line-height:1.35}
+.lv .badge{font-size:12px;border:1.8px solid var(--ink);border-radius:40% 60% 55% 45%;padding:2px 8px;transform:rotate(-6deg);white-space:nowrap;background:var(--yellow)}
+.lv.cleared .badge{background:var(--blue)}
+/* ---------- 说明卡 ---------- */
+.brief-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:6px}
+.brief{width:100%;position:relative;padding:20px 18px;transform:rotate(.5deg)}
+.brief .bname{font-size:29px;font-weight:700;letter-spacing:2px;transform:rotate(-1.5deg)}
+.brief .brow{display:flex;justify-content:space-between;font-size:14px;padding:9px 2px;border-bottom:1.5px dashed #0002}
+.brief .brow b{font-weight:700}
+.brief .bubble{margin-top:14px;position:relative;background:#fff;border:2.4px solid var(--ink);
+  border-radius:255px 16px 225px 14px/14px 225px 16px 255px;padding:12px 14px;font-size:14.5px;line-height:1.5}
+.brief .bubble:after{content:"";position:absolute;right:30px;bottom:-11px;width:15px;height:11px;background:#fff;
+  border-left:2.2px solid var(--ink);border-bottom:2.2px solid var(--ink);transform:skewX(-18deg) rotate(-4deg)}
+.brief .newrule{color:var(--brick);font-weight:700}
+/* ---------- 游戏页 ---------- */
+#scr-game{padding:10px 12px 12px}
+.gamebar{display:flex;align-items:center;gap:8px;margin-bottom:7px;min-height:44px}
+.gb-left{flex:1;min-width:0}
+.gb-name{font-size:18px;font-weight:700;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gb-goal{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hearts{display:flex;gap:2px;font-size:17px;line-height:1;white-space:nowrap}
+.hearts i{font-style:normal;transition:opacity .3s,transform .3s}
+.hearts i.off{opacity:.22;transform:scale(.75) rotate(20deg)}
+.iconbtn{width:34px;height:34px;flex:0 0 auto;font-family:var(--hand);font-size:17px;font-weight:700;background:var(--paper2);
+  border:2.4px solid var(--ink);border-radius:48% 52% 45% 55%/55% 45% 52% 48%;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;
+  border:2.6px solid var(--ink);border-radius:6px 10px 7px 9px;background:#FBF7EA;overflow:hidden}
+#gameCv{display:block;touch-action:none;cursor:crosshair}
+.gamefoot{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:34px}
+.tip{flex:1;font-size:13.5px;color:var(--ink2);line-height:1.35;transform:rotate(-.3deg)}
+.ptime{font-size:13px;color:var(--brick);font-weight:700;white-space:nowrap}
+/* ---------- 零食柜 / 结局 ---------- */
+.ward-stage{display:flex;justify-content:center;background:#FBF7EA;border:2.4px dashed #0003;border-radius:8px;padding:8px;margin-bottom:10px}
+#wardCv{display:block;width:100%;max-width:320px;height:150px}
+#scr-ending{padding:0}
+#endCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#endFoot{position:absolute;left:0;right:0;bottom:16px;z-index:6;opacity:0;pointer-events:none;
+  transition:opacity .6s;display:flex;justify-content:center}
+#endFoot.show{opacity:1}
+#endFoot .btn{pointer-events:auto}
+.optgroup{margin-bottom:12px}
+.optgroup .lb{font-size:15px;font-weight:700;margin-bottom:6px;letter-spacing:1px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-family:var(--hand);font-size:13.5px;padding:5px 11px;background:var(--paper2);border:2px solid var(--ink);
+  border-radius:60% 40% 55% 45%/45% 55% 40% 60%;cursor:pointer;transform:rotate(-1deg)}
+.chip.on{background:var(--yellow);box-shadow:2px 2px 0 var(--ink)}
+.chip.lk{opacity:.4;cursor:default}
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sticker{background:var(--paper2);border:2.2px solid var(--ink);border-radius:8px 12px 9px 11px;padding:9px 4px;text-align:center;
+  font-size:12px;transform:rotate(-1deg);box-shadow:2px 2px 0 #0002;min-height:88px;min-width:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.sticker:nth-child(even){transform:rotate(1.4deg)}
+.sticker canvas{width:52px;height:52px}
+.sticker.dim{opacity:.38;filter:grayscale(1)}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:36px 10px;line-height:1.7}
+/* ---------- 覆盖层 ---------- */
+.overlay{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:26px;
+  background:#2b2820aa;backdrop-filter:blur(2px)}
+.overlay.on{display:flex}
+.ovcard{width:100%;max-width:320px;text-align:center;padding:22px 18px;transform:rotate(-1deg)}
+.ovcard .ot{font-size:28px;font-weight:700;letter-spacing:2px;margin-bottom:8px}
+.ovcard .od{font-size:14px;color:var(--ink2);line-height:1.6;margin-bottom:14px}
+.ovcard .quote{font-family:KaiTi,STKaiti,serif;font-size:16px;color:var(--brick);line-height:1.7;
+  margin:4px 0 14px;padding:0 6px;letter-spacing:.5px}
+.quote-mark{display:block;font-size:20px;color:#00000030;line-height:1;margin-bottom:2px}
+.seal{display:inline-block;border:3px solid var(--brick);color:var(--brick);font-size:27px;font-weight:700;padding:8px 14px;
+  border-radius:52% 48% 55% 45%/45% 55% 48% 52%;transform:rotate(-11deg);margin:2px 0 12px;box-shadow:inset 0 0 0 2px #ffffffaa}
+.loot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 16px}
+.loot span{font-size:13px;border:1.8px dashed var(--ink);padding:4px 9px;border-radius:40% 60% 50% 50%;transform:rotate(-2deg)}
+.toast{position:absolute;left:50%;top:76px;transform:translateX(-50%) rotate(-2deg);z-index:30;background:var(--ink);color:var(--paper2);
+  font-size:14px;padding:8px 15px;border-radius:40% 60% 55% 45%/50% 45% 55% 50%;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:.94}
+.sfxbtn{font-size:12px;color:var(--muted);background:transparent;border:0;font-family:var(--hand);cursor:pointer;padding:0 2px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="phone"><div id="app">
+
+  <!-- ============ 首页 ============ -->
+  <section class="screen on" id="scr-home">
+    <div class="home-head">
+      <h1 class="h1">画地为牢</h1>
+      <div class="underline"></div>
+    </div>
+    <div class="scene-wrap"><canvas id="homeCv"></canvas></div>
+    <div class="home-actions">
+      <button class="btn primary" data-act="continue">开始画圈 →</button>
+      <div class="home-row">
+        <button class="btn small" data-act="levels">关卡小簿</button>
+        <button class="btn small" data-act="wardrobe">我的零食柜</button>
+      </div>
+      <div class="home-meta"><span id="homeLevel">当前：第 1 关</span><span id="homePoints">点心 0</span><button class="sfxbtn" data-act="mute" id="sfxbtn">♪ 声音开</button></div>
+    </div>
+  </section>
+
+  <!-- ============ 关卡页 ============ -->
+  <section class="screen" id="scr-levels">
+    <div class="bar"><button class="back" data-act="home">← 首页</button><h2 class="h2">关卡小簿</h2><span class="mini" id="lvCount"></span></div>
+    <div class="scroll" id="levelList"></div>
+  </section>
+
+  <!-- ============ 说明卡 ============ -->
+  <section class="screen" id="scr-brief">
+    <div class="bar"><button class="back" data-act="levels">← 关卡</button><h2 class="h2">关卡说明</h2><span class="mini">出发前</span></div>
+    <div class="brief-wrap"><div class="card brief" id="briefCard"></div></div>
+    <div class="foot"><button class="btn primary" data-act="start">开始这一关 →</button></div>
+  </section>
+
+  <!-- ============ 游戏页 ============ -->
+  <section class="screen" id="scr-game">
+    <div class="gamebar">
+      <div class="gb-left"><div class="gb-name" id="gLevelName">第 1 关</div><div class="gb-goal" id="gGoal">目标：圈住鸭舌</div></div>
+      <div class="hearts" id="hearts"></div>
+      <button class="iconbtn" data-act="pause">‖</button>
+    </div>
+    <div class="stage" id="stage"><canvas id="gameCv"></canvas></div>
+    <div class="gamefoot"><div class="tip" id="gTip"></div><div class="ptime" id="gTimer"></div></div>
+  </section>
+
+  <!-- ============ 零食柜 ============ -->
+  <section class="screen" id="scr-wardrobe">
+    <div class="bar"><button class="back" data-act="home">← 首页</button><h2 class="h2">我的零食柜</h2><span class="mini">圈到都收这儿</span></div>
+    <div class="ward-stage"><canvas id="wardCv"></canvas></div>
+    <div class="scroll" id="wardOpts"></div>
+    <div class="foot"><button class="btn" data-act="home">回首页 →</button></div>
+  </section>
+
+  <!-- ============ 结局 ============ -->
+  <section class="screen" id="scr-ending">
+    <canvas id="endCv"></canvas>
+    <div class="foot" id="endFoot"><button class="btn primary" data-act="home">回到首页 →</button></div>
+  </section>
+
+  <!-- ============ 覆盖层 ============ -->
+  <div class="overlay" id="ov-pause"><div class="card ovcard">
+    <div class="ot">歇一会儿 ☕</div>
+    <div class="od">敌人和炮弹都停住啦，<br>喝口茶再回来也不迟。</div>
+    <div class="foot"><button class="btn primary" data-act="resume">继续画</button></div>
+    <div class="foot"><button class="btn small ghost" data-act="restart">重开本关</button><button class="btn small ghost" data-act="levels">回关卡页</button></div>
+  </div></div>
+  <div class="overlay" id="ov-result"><div class="card ovcard" id="resultCard"></div></div>
+  <div class="toast" id="toast"></div>
+</div></div>
+
+<script>
+/* =====================================================================
+   《画地为牢》单文件原型 · 手绘漫画风
+   页面 DOM + 游戏 Canvas ；逻辑坐标 VIEW 390x640，世界坐标随关卡扩大
+   ===================================================================== */
+const VIEW={w:390,h:640};
+const INK='#26251F',PAPER='#FBF7EA',YEL='#F2C230',PINK='#E5678B',BRICK='#C74B32',
+      TEAL='#2E8B86',BLUE='#A7C7D7',GREEN='#3B4A3F',BROWN='#BAA588',MUTED='#9C917A';
+const $=s=>document.querySelector(s), $$=s=>Array.prototype.slice.call(document.querySelectorAll(s));
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const lerp=(a,b,t)=>a+(b-a)*t;
+function rnd(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+const deep=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------------- 存档 ---------------- */
+const SKEY='huadiweilao_v1';
+const DEFAULT_SAVE={unlocked:1,cleared:[],points:0,duck:0,usedQuotes:[],
+  char:{hair:'point',hairColor:'#2A2924',cloth:GREEN,hat:'none',scarf:'none',acc:'none'},muted:false};
+let SAVE=(()=>{try{return Object.assign(deep(DEFAULT_SAVE),JSON.parse(localStorage.getItem(SKEY))||{});}catch(e){return deep(DEFAULT_SAVE);}})();
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
+
+/* ---------------- 音效（WebAudio，无外部资源） ---------------- */
+let ACTX=null,NBUF=null;
+function tone(f,d,type,vol,delay){
+  if(SAVE.muted)return;
+  try{
+    if(!ACTX)ACTX=new (window.AudioContext||window.webkitAudioContext)();
+    if(ACTX.state==='suspended')ACTX.resume();
+    const t=ACTX.currentTime+(delay||0),o=ACTX.createOscillator(),g=ACTX.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.07,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(ACTX.destination);o.start(t);o.stop(t+d+.02);
+  }catch(e){}
+}
+function noiseSfx(d,vol,delay,f){
+  if(SAVE.muted)return;
+  try{
+    if(!ACTX)ACTX=new (window.AudioContext||window.webkitAudioContext)();
+    if(ACTX.state==='suspended')ACTX.resume();
+    if(!NBUF){NBUF=ACTX.createBuffer(1,Math.floor(ACTX.sampleRate*.5),ACTX.sampleRate);
+      const ch=NBUF.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;}
+    const t=ACTX.currentTime+(delay||0),src=ACTX.createBufferSource(),g=ACTX.createGain(),fl=ACTX.createBiquadFilter();
+    src.buffer=NBUF;src.loop=true;fl.type='lowpass';fl.frequency.value=f||2200;
+    g.gain.setValueAtTime(vol||.03,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    src.connect(fl);fl.connect(g);g.connect(ACTX.destination);src.start(t);src.stop(t+d+.02);
+  }catch(e){}
+}
+const SFX={
+  close:()=>{tone(660,.13,'sine',.07);tone(880,.16,'sine',.05,.07);},
+  hit:()=>{tone(180,.2,'triangle',.1);noiseSfx(.12,.04,0,900);},
+  shield:()=>{tone(520,.18,'sine',.06);tone(780,.2,'sine',.04,.06);tone(1040,.24,'sine',.03,.12);},
+  collect:()=>{tone(920,.1,'sine',.06);tone(1240,.14,'sine',.05,.08);},
+  warn:()=>{tone(340,.09,'square',.025);tone(340,.09,'square',.025,.14);},
+  bomb:()=>{tone(120,.35,'sawtooth',.09);tone(90,.4,'triangle',.07,.03);noiseSfx(.3,.06,0,700);},
+  win:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.24,'sine',.07,i*.11));},
+  lose:()=>{[400,330,262].forEach((f,i)=>tone(f,.3,'triangle',.07,i*.14));},
+  tap:()=>tone(600,.06,'sine',.035),
+  pencil:()=>noiseSfx(.07,.016,0,2600),
+  fire:()=>{noiseSfx(.16,.05,0,1500);tone(230,.12,'triangle',.03,.01);},
+  boing:()=>{tone(240,.14,'sine',.06);tone(150,.22,'sine',.05,.06);tone(110,.26,'sine',.04,.12);},
+  pop:()=>tone(880,.05,'sine',.045),
+  pluck:i=>{const fs=[[392,494,587],[440,554,659],[349,440,523]][(i||0)%3];
+    fs.forEach((f,j)=>tone(f,.55,'triangle',.05,j*.03));},
+  sparkle:()=>{[1046,1318,1568,2093,1568,1318,1046,2093].forEach((f,i)=>tone(f,.35,'sine',.045,i*.09));},
+  typechar:()=>tone(720,.03,'square',.015)
+};
+
+/* ---------------- 关卡配置 ---------------- */
+function E(x,y,o){return Object.assign({x,y,type:'straight',move:'drift',speed:.45,interval:2600,warn:900,bspeed:1.9,angle:Math.PI/2,angles:null},o||{});}
+const LEVELS=[
+ {n:1,name:'鸭舌练习簿',tag:'小 · 一屏',map:[390,640],enemies:[],target:[195,286],
+  foods:[],bombs:[],hidden:[],
+  tip:'按住纸面画一个圈，回到起点附近就会「咔」地合上。把鸭舌圈进去就过关啦。',
+  newRule:''},
+ {n:2,name:'慢悠悠来信',tag:'小 · 一屏',map:[390,640],enemies:[E(195,112,{type:'straight',move:'drift',speed:.4,interval:2800,warn:1100,bspeed:1.55,angle:Math.PI/2})],target:[195,330],
+  foods:[],bombs:[],hidden:[],
+  tip:'礼帽先生会先举虚线预警，再发射炮弹。看准空档，把鸭舌圈进去。',
+  newRule:''},
+ {n:3,name:'小风车邮差',tag:'小 · 一屏',map:[400,660],enemies:[E(200,110,{type:'fan',move:'drift',speed:.55,interval:2500,warn:950,bspeed:1.85,angles:[1.2,1.57,1.95]})],target:[200,340],
+  foods:[],bombs:[],hidden:[],
+  tip:'邮差开始慢慢挪动，还会换角度寄出「信」。等到他抬手的间隙绕一圈最稳妥。',newRule:''},
+ {n:4,name:'点心巡游日',tag:'小到中',map:[420,700],enemies:[E(210,108,{type:'fan',move:'drift',speed:.65,interval:2000,warn:850,bspeed:2.0,angles:[1.15,1.57,2.0]})],target:[210,360],
+  foods:[[95,300,'cake'],[330,430,'strawberry']],bombs:[],hidden:[],
+  tip:'纸上多了几份点心。射击变快了些，顺手把点心圈进去能加点心积分，不过通关只需要那份鸭舌。',newRule:''},
+ {n:5,name:'双影野餐会',tag:'中',map:[440,730],enemies:[
+   E(110,120,{type:'straight',move:'drift',speed:.55,interval:2700,warn:900,bspeed:2.0,angle:1.25}),
+   E(330,120,{type:'straight',move:'drift',speed:.55,interval:2700,warn:900,bspeed:2.0,angle:1.89,offset:1300})],target:[220,375],
+  foods:[[100,470,'tea'],[340,300,'croissant']],bombs:[],hidden:[],
+  tip:'两位 nana 从两个方向轮流来信。先看清哪边要发射，再决定从哪儿起笔。',newRule:''},
+ {n:6,name:'纸飞机转角',tag:'中',map:[470,770],enemies:[
+   E(120,120,{type:'aim',move:'drift',speed:.6,interval:2900,warn:950,bspeed:2.15}),
+   E(350,140,{type:'fan',move:'drift',speed:.6,interval:2600,warn:900,bspeed:2.15,angles:[1.3,1.75,2.1],offset:1200})],target:[235,400],
+  foods:[[95,520,'candy'],[370,340,'gift']],bombs:[],hidden:[],
+  tip:'纸面变大了，镜头会跟着小人轻轻挪。炮弹也快了一点点，圈画得利索些。',newRule:''},
+ {n:7,name:'藏糖果的下午',tag:'中',map:[490,800],enemies:[
+   E(130,120,{type:'aim',move:'roam',speed:.7,interval:2700,warn:900,bspeed:2.2}),
+   E(360,140,{type:'fan',move:'drift',speed:.6,interval:2400,warn:850,bspeed:2.2,angles:[1.2,1.65,2.05],offset:1100})],target:[245,420],
+  foods:[[100,560,'cake']],bombs:[[370,470]],hidden:[[150,300,'sticker']],
+  tip:'听说纸上藏了东西，圈到才会揭晓。另外那个黑乎乎的小圆球是炸弹礼物，圈进去会「砰」一下，站太近要掉一颗心。',
+  newRule:'新规则：圈到炸弹 → 闪烁预警 → 爆炸，范围内只掉一颗心。'},
+ {n:8,name:'追风小队',tag:'中到大',map:[520,840],enemies:[
+   E(120,120,{type:'straight',move:'roam',speed:.8,interval:2400,warn:800,bspeed:2.35,angle:1.3}),
+   E(260,100,{type:'aim',move:'drift',speed:.7,interval:2600,warn:850,bspeed:2.3,offset:800}),
+   E(400,130,{type:'straight',move:'roam',speed:.8,interval:2400,warn:800,bspeed:2.35,angle:1.9,offset:1600})],target:[260,450],
+  foods:[[95,620,'strawberry'],[420,560,'tea']],bombs:[[150,380]],hidden:[],
+  tip:'三个人一起追着跑。要是能把某位圈进圈里，他会愣住一会儿，趁机喘口气。',newRule:''},
+ {n:9,name:'月光纸剧场',tag:'大',map:[550,880],enemies:[
+   E(130,120,{type:'aim',move:'roam',speed:.8,interval:2500,warn:850,bspeed:2.4}),
+   E(275,110,{type:'fan',move:'drift',speed:.7,interval:2300,warn:800,bspeed:2.4,angles:[1.2,1.6,2.0],offset:700}),
+   E(420,130,{type:'aim',move:'roam',speed:.8,interval:2600,warn:850,bspeed:2.4,offset:1500})],target:[275,470],
+  foods:[[100,650,'croissant'],[450,600,'candy']],bombs:[[170,400],[400,380]],hidden:[[330,300,'food']],
+  tip:'瞄准弹会先画一条虚线指着小人，看到线就别沿着那条路起笔。换个方向绕过去。',newRule:'新规则：预告瞄准弹 —— 虚线指哪，炮弹就往哪飞。'},
+ {n:10,name:'星星收件人',tag:'大',map:[580,920],enemies:[
+   E(120,120,{type:'straight',move:'roam',speed:.9,interval:2200,warn:750,bspeed:2.55,angle:1.25}),
+   E(240,100,{type:'aim',move:'drift',speed:.8,interval:2400,warn:800,bspeed:2.5,offset:600}),
+   E(360,110,{type:'fan',move:'roam',speed:.85,interval:2200,warn:750,bspeed:2.55,angles:[1.25,1.6,1.95],offset:1200}),
+   E(470,135,{type:'straight',move:'drift',speed:.8,interval:2300,warn:780,bspeed:2.5,angle:1.95,offset:1800})],target:[290,500],
+  foods:[[100,700,'gift'],[470,660,'cake'],[180,300,'tea']],bombs:[[400,430]],hidden:[[330,360,'sticker']],
+  tip:'最后一页啦。四面八方都有来信，稳住，先护好自己，再把鸭舌圈进来。',newRule:''}
+];
+
+/* ---------------- 手绘线条工具 ---------------- */
+const H={
+  wob(pts,seed,amp){amp=amp===undefined?1.05:amp;return pts.map((p,i)=>({x:p.x+(rnd(seed+i*3.71)*2-1)*amp,y:p.y+(rnd(seed+i*3.71+57.3)*2-1)*amp}));},
+  trace(ctx,pts,close,straight){
+    ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+    if(straight){for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);}
+    else{
+      for(let i=1;i<pts.length-1;i++){const m={x:(pts[i].x+pts[i+1].x)/2,y:(pts[i].y+pts[i+1].y)/2};ctx.quadraticCurveTo(pts[i].x,pts[i].y,m.x,m.y);}
+      if(pts.length>1){const l=pts[pts.length-1];ctx.lineTo(l.x,l.y);}
+    }
+    if(close)ctx.closePath();
+  },
+  poly(ctx,pts,o){
+    o=o||{};const p=this.wob(pts,o.seed||1,o.amp===undefined?1.05:o.amp);
+    this.trace(ctx,p,o.close!==false,o.straight);
+    if(o.fill&&o.fill!=='none'){ctx.fillStyle=o.fill;ctx.fill();}
+    if(o.stroke!==false){
+      ctx.strokeStyle=o.color||INK;ctx.lineWidth=o.lw||3;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+      if(o.double!==false){ctx.globalAlpha=.3;ctx.lineWidth=(o.lw||3)*.5;ctx.stroke();ctx.globalAlpha=1;}
+    }
+  },
+  line(ctx,a,b,o){o=o||{};o.close=false;this.poly(ctx,[a,b],o);},
+  ellipse(ctx,x,y,rx,ry,o){o=o||{};const n=o.n||24,pts=[];
+    for(let i=0;i<n;i++){const t=i/n*Math.PI*2;pts.push({x:x+Math.cos(t)*rx,y:y+Math.sin(t)*ry});}
+    o.close=true;this.poly(ctx,pts,o);},
+  circle(ctx,x,y,r,o){this.ellipse(ctx,x,y,r,r,o);},
+  rect(ctx,x,y,w,h,o){o=o||{};const pts=[];
+    for(let i=0;i<=4;i++)pts.push({x:x+w*i/4,y:y});
+    for(let i=1;i<=3;i++)pts.push({x:x+w,y:y+h*i/3});
+    for(let i=4;i>=0;i--)pts.push({x:x+w*i/4,y:y+h});
+    for(let i=2;i>=1;i--)pts.push({x:x,y:y+h*i/3});
+    o.close=true;this.poly(ctx,pts,o);}
+};
+function segDist(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy;
+  if(!l2)return dist(p,a);let t=((p.x-a.x)*dx+(p.y-a.y)*dy)/l2;t=clamp(t,0,1);
+  return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));}
+function polyHit(p,pts){let c=false;
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+    const a=pts[i],b=pts[j];
+    if(((a.y>p.y)!==(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))c=!c;
+  }return c;}
+function polyArea(p){let s=0;for(let i=0,j=p.length-1;i<p.length;j=i++)s+=(p[j].x+p[i].x)*(p[j].y-p[i].y);return Math.abs(s/2);}
+function centroid(p){let x=0,y=0;for(const q of p){x+=q.x;y+=q.y;}return{x:x/p.length,y:y/p.length};}
+function thin(pts,min){const out=[pts[0]];for(let i=1;i<pts.length;i++)if(dist(pts[i],out[out.length-1])>=min)out.push(pts[i]);return out;}
+
+/* ---------------- 手绘 Q 版小人 ---------------- */
+/* 三处（首页 / 游戏 / 结局）共用同一套形象配置，保证小人长相完全一致 */
+const LOOK_PLAYER={seed:41,cloth:GREEN};
+const LOOK_ENEMY={role:'enemy',seed:21,glasses:true,point:true};
+function drawPerson(ctx,x,y,s,o){
+  o=o||{};
+  const role=o.role||'player', seed=o.seed||7;
+  const cloth=o.cloth||GREEN, hairC=o.hairColor||'#2A2924';
+  const hat=o.hat||(role==='enemy'?'bowler':'none'), hair=o.hair||(role==='enemy'?'bowler':'point');
+  const expr=o.expr||'blank', warn=!!o.warn;
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  /* 小腿小脚 */
+  H.line(ctx,{x:-9,y:12},{x:-10,y:25},{lw:3,seed:seed+1,amp:.7});
+  H.line(ctx,{x:9,y:12},{x:10,y:25},{lw:3,seed:seed+2,amp:.7});
+  H.ellipse(ctx,-12,26,7,4,{fill:INK,stroke:false,seed:seed+3,amp:.6});
+  H.ellipse(ctx,12,26,7,4,{fill:INK,stroke:false,seed:seed+4,amp:.6});
+  /* 身体 */
+  const body=[{x:-20,y:-13},{x:20,y:-13},{x:22,y:13},{x:-22,y:13}];
+  H.poly(ctx,body,{fill:cloth,color:INK,lw:3,seed:seed+5,close:true});
+  /* 敌人：黄色袖子 + 小领结（还原参考图左侧人物） */
+  if(role==='enemy'){
+    H.poly(ctx,[{x:-20,y:-13},{x:-11,y:-13},{x:-13,y:11},{x:-22,y:13}],{fill:YEL,lw:2.4,seed:seed+6,close:true});
+    H.poly(ctx,[{x:20,y:-13},{x:11,y:-13},{x:13,y:11},{x:22,y:13}],{fill:YEL,lw:2.4,seed:seed+7,close:true});
+    H.poly(ctx,[{x:-4,y:-12},{x:0,y:-5},{x:4,y:-12},{x:0,y:-10}],{fill:YEL,lw:2,seed:seed+8,close:true});
+  }else{
+    H.line(ctx,{x:-11,y:2},{x:-11,y:9},{lw:2,seed:seed+6,amp:.5});
+    H.line(ctx,{x:11,y:2},{x:11,y:9},{lw:2,seed:seed+7,amp:.5});
+  }
+  /* 手臂（预警时抬起；point = 指着对方挑衅） */
+  const ay=warn?-16:0;
+  H.line(ctx,{x:-20,y:-7},{x:-29,y:3+ay},{lw:3,seed:seed+9,amp:.7});
+  H.circle(ctx,-30,4+ay,3.2,{fill:'#FFFDF5',lw:2.2,seed:seed+11});
+  if(o.point){
+    H.line(ctx,{x:20,y:-7},{x:38,y:-13},{lw:3,seed:seed+45,amp:.6});
+    H.circle(ctx,40,-14,3.2,{fill:'#FFFDF5',lw:2.2,seed:seed+46});
+  }else{
+    H.line(ctx,{x:20,y:-7},{x:29,y:3+ay},{lw:3,seed:seed+10,amp:.7});
+    H.circle(ctx,30,4+ay,3.2,{fill:'#FFFDF5',lw:2.2,seed:seed+12});
+  }
+  /* 围巾装扮 */
+  if(o.scarf&&o.scarf!=='none'){
+    const sc={red:BRICK,yellow:YEL,blue:BLUE,pink:PINK}[o.scarf]||PINK;
+    H.poly(ctx,[{x:-14,y:-15},{x:14,y:-15},{x:13,y:-8},{x:-13,y:-8}],{fill:sc,lw:2.3,seed:seed+13,close:true});
+    H.poly(ctx,[{x:8,y:-9},{x:15,y:-9},{x:17,y:2},{x:10,y:0}],{fill:sc,lw:2.1,seed:seed+14,close:true});
+  }
+  /* 脸（留白，不上肤色 —— 参考图的画法） */
+  H.ellipse(ctx,0,-37,25,26,{fill:'#FFFDF5',color:INK,lw:3,seed:seed+15,n:26});
+  /* 头发 / 帽子 */
+  if(hair==='point'){
+    H.poly(ctx,[{x:-25,y:-35},{x:-24,y:-52},{x:-14,y:-63},{x:0,y:-72},{x:14,y:-63},{x:24,y:-52},{x:25,y:-35},
+      {x:19,y:-44},{x:10,y:-49},{x:0,y:-47},{x:-10,y:-49},{x:-19,y:-44}],
+      {fill:hairC,color:INK,lw:3,seed:seed+16,close:true});
+    H.poly(ctx,[{x:-17,y:-49},{x:-10,y:-42},{x:-4,y:-47},{x:3,y:-41},{x:10,y:-46},{x:17,y:-45},{x:16,y:-52},{x:-17,y:-52}],
+      {fill:'#8A6A46',color:INK,lw:1.8,seed:seed+17,close:true,double:false});
+  }else if(hair==='round'){
+    H.poly(ctx,[{x:-25,y:-35},{x:-24,y:-54},{x:-12,y:-65},{x:4,y:-67},{x:20,y:-57},{x:25,y:-38},
+      {x:18,y:-45},{x:6,y:-49},{x:-8,y:-47},{x:-19,y:-43}],{fill:hairC,color:INK,lw:3,seed:seed+16,close:true});
+  }
+  if(hat==='bowler'){
+    H.poly(ctx,[{x:-30,y:-53},{x:30,y:-53},{x:29,y:-47},{x:-29,y:-47}],{fill:'#2A2924',color:INK,lw:2.8,seed:seed+18,close:true});
+    const pts=[];for(let i=0;i<=12;i++){const t=Math.PI-i/12*Math.PI;pts.push({x:Math.cos(t)*21,y:-53-Math.sin(t)*22});}
+    H.poly(ctx,pts,{fill:'#2A2924',color:INK,lw:2.8,seed:seed+19,close:true});
+  }else if(hat==='cap'){
+    const pts=[];for(let i=0;i<=12;i++){const t=Math.PI-i/12*Math.PI;pts.push({x:Math.cos(t)*25,y:-50+Math.sin(t)*20});}
+    H.poly(ctx,pts,{fill:YEL,color:INK,lw:2.8,seed:seed+18,close:true});
+    H.poly(ctx,[{x:14,y:-51},{x:39,y:-49},{x:38,y:-44},{x:14,y:-46}],{fill:YEL,color:INK,lw:2.5,seed:seed+19,close:true});
+  }
+  /* 发夹 */
+  if(o.acc==='clip'){H.poly(ctx,[{x:16,y:-57},{x:20,y:-62},{x:24,y:-57},{x:20,y:-53}],{fill:PINK,lw:1.8,seed:seed+20,close:true});}
+  if(o.acc==='star'){H.poly(ctx,starPts(20,-60,6,3),{fill:YEL,lw:1.8,seed:seed+20,close:true});}
+  /* 五官 */
+  drawFace(ctx,expr,seed);
+  /* 黑框眼镜 */
+  if(o.glasses){
+    H.circle(ctx,-10,-37,6.2,{fill:'none',color:INK,lw:2.4,seed:seed+40});
+    H.circle(ctx,10,-37,6.2,{fill:'none',color:INK,lw:2.4,seed:seed+41});
+    H.line(ctx,{x:-4,y:-38},{x:4,y:-38},{lw:2.2,seed:seed+42,amp:.2});
+    H.line(ctx,{x:-16,y:-39},{x:-25,y:-43},{lw:1.8,seed:seed+43,amp:.3});
+    H.line(ctx,{x:16,y:-39},{x:25,y:-43},{lw:1.8,seed:seed+44,amp:.3});
+  }
+  /* 预警气泡 */
+  if(warn){
+    H.circle(ctx,0,-86,10,{fill:'#FFFDF5',color:BRICK,lw:2.2,seed:seed+21});
+    ctx.fillStyle=BRICK;ctx.font='bold 15px KaiTi, serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,-85);
+  }
+  /* 晕眩小星 */
+  if(expr==='dizzy'){
+    H.poly(ctx,starPts(-22,-72,5,2.4),{fill:YEL,lw:1.5,seed:seed+22,close:true});
+    H.poly(ctx,starPts(22,-66,5,2.4),{fill:YEL,lw:1.5,seed:seed+23,close:true});
+  }
+  ctx.restore();
+}
+function starPts(cx,cy,r1,r2){const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?r2:r1;p.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r});}return p;}
+function drawFace(ctx,expr,seed){
+  const eyes=expr==='happy'?null:null;
+  if(expr==='happy'){
+    H.line(ctx,{x:-13,y:-38},{x:-6,y:-42},{lw:2.2,seed:seed+30,amp:.4});
+    H.line(ctx,{x:6,y:-42},{x:13,y:-38},{lw:2.2,seed:seed+31,amp:.4});
+    H.line(ctx,{x:-6,y:-28},{x:0,y:-25},{lw:2.2,seed:seed+32,amp:.4});
+    H.line(ctx,{x:0,y:-25},{x:6,y:-28},{lw:2.2,seed:seed+33,amp:.4});
+  }else if(expr==='dizzy'){
+    H.line(ctx,{x:-14,y:-41},{x:-7,y:-34},{lw:2.2,seed:seed+30,amp:.3});
+    H.line(ctx,{x:-7,y:-41},{x:-14,y:-34},{lw:2.2,seed:seed+31,amp:.3});
+    H.line(ctx,{x:7,y:-41},{x:14,y:-34},{lw:2.2,seed:seed+32,amp:.3});
+    H.line(ctx,{x:14,y:-41},{x:7,y:-34},{lw:2.2,seed:seed+33,amp:.3});
+    H.line(ctx,{x:-5,y:-26},{x:5,y:-26},{lw:2,seed:seed+34,amp:.3});
+  }else if(expr==='sad'){
+    /* 忧伤文艺脸：半垂的眼帘 + 愁眉 + 小撇嘴 */
+    H.line(ctx,{x:-14,y:-38},{x:-6,y:-35},{lw:2.1,seed:seed+30,amp:.3});
+    H.line(ctx,{x:6,y:-35},{x:14,y:-38},{lw:2.1,seed:seed+31,amp:.3});
+    H.line(ctx,{x:-15,y:-43},{x:-6,y:-46},{lw:1.9,seed:seed+32,amp:.3});
+    H.line(ctx,{x:6,y:-46},{x:15,y:-43},{lw:1.9,seed:seed+33,amp:.3});
+    H.line(ctx,{x:-4,y:-26},{x:0,y:-28},{lw:2,seed:seed+34,amp:.3});
+    H.line(ctx,{x:0,y:-28},{x:4,y:-26},{lw:2,seed:seed+35,amp:.3});
+  }else{
+    /* 豆豆眼 + 八字眉 + 小波浪嘴（参考图右侧呆萌脸） */
+    H.circle(ctx,-10,-37,2.7,{fill:INK,stroke:false,seed:seed+30,amp:.2});
+    H.circle(ctx,10,-37,2.7,{fill:INK,stroke:false,seed:seed+31,amp:.2});
+    H.line(ctx,{x:-16,y:-44},{x:-6,y:-42},{lw:1.9,seed:seed+32,amp:.3});
+    H.line(ctx,{x:6,y:-42},{x:16,y:-44},{lw:1.9,seed:seed+33,amp:.3});
+    if(expr==='smirk'){H.line(ctx,{x:-4,y:-27},{x:5,y:-29},{lw:2,seed:seed+34,amp:.3});}
+    else{H.line(ctx,{x:-4,y:-27},{x:0,y:-25},{lw:2,seed:seed+34,amp:.3});H.line(ctx,{x:0,y:-25},{x:4,y:-27},{lw:2,seed:seed+35,amp:.3});}
+  }
+  H.ellipse(ctx,-18,-31,4,2.4,{fill:'#E5678B33',stroke:false,seed:seed+36,amp:.2});
+  H.ellipse(ctx,18,-31,4,2.4,{fill:'#E5678B33',stroke:false,seed:seed+37,amp:.2});
+}
+
+/* ---------------- 手绘小图标 ---------------- */
+function drawIcon(ctx,x,y,kind,s){
+  s=s||1;ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  if(kind==='duck'){
+    /* 卤鸭舌（照实物照片）：圆钝舌尖 → 细长舌身 → 尾端两根细长分叉软骨，末端带小弯钩 */
+    ctx.rotate(-.6);ctx.scale(.82,.82);
+    const skin='#C97A44',lite='#E8A870',dark='#8C4A28',bone='#D99359';
+    /* ① 两根细长分叉软骨（先画，根部随后被舌身压住） */
+    H.poly(ctx,[{x:4,y:-3},{x:15,y:-9},{x:26,y:-14},{x:29,y:-12},{x:27,y:-9},{x:16,y:-4},{x:6,y:0}],
+      {fill:bone,color:INK,lw:2.2,seed:101,close:true,amp:.45});
+    H.poly(ctx,[{x:4,y:3},{x:16,y:8},{x:27,y:13},{x:30,y:11},{x:27,y:8},{x:15,y:3},{x:6,y:1}],
+      {fill:bone,color:INK,lw:2.2,seed:102,close:true,amp:.45});
+    /* 两根叉之间的薄膜 + 末端向内回勾的小钩 */
+    H.poly(ctx,[{x:8,y:-2},{x:16,y:0},{x:8,y:3}],{fill:'#E8A87099',stroke:false,seed:114,close:true,amp:.2});
+    H.poly(ctx,[{x:27,y:-13},{x:31,y:-11},{x:28,y:-7}],{fill:'none',color:INK,lw:2.4,seed:103,close:false,double:false,amp:.2});
+    H.poly(ctx,[{x:28,y:12},{x:32,y:10},{x:28,y:7}],{fill:'none',color:INK,lw:2.4,seed:104,close:false,double:false,amp:.2});
+    /* 软骨上的细纹 */
+    H.line(ctx,{x:8,y:-3},{x:26,y:-12},{lw:1.1,color:dark,seed:105,amp:.3,double:false});
+    H.line(ctx,{x:8,y:3},{x:27,y:11},{lw:1.1,color:dark,seed:106,amp:.3,double:false});
+    /* ② 左端圆钝的舌尖 */
+    H.ellipse(ctx,-23,0,7,8,{fill:skin,color:INK,lw:2.5,seed:107,n:20,amp:.5});
+    /* ③ 细长舌身：宽度均匀，不是喇叭形 */
+    H.poly(ctx,[{x:-24,y:-7},{x:-14,y:-6.5},{x:-4,y:-5.5},{x:5,y:-4},{x:8,y:0},
+      {x:5,y:4},{x:-4,y:5.5},{x:-14,y:6.5},{x:-24,y:7}],
+      {fill:skin,color:INK,lw:2.5,seed:108,close:true,amp:.4});
+    /* ④ 酱色高光 + 纵向褶皱纹理（卤味的层次） */
+    H.poly(ctx,[{x:-22,y:-4},{x:-12,y:-4},{x:0,y:-3},{x:6,y:-2},{x:2,y:-1},{x:-12,y:-2},{x:-22,y:-2}],
+      {fill:lite,stroke:false,seed:109,close:true,amp:.3});
+    H.line(ctx,{x:-22,y:1},{x:6,y:0},{lw:1.3,color:dark,seed:110,amp:.4,double:false});
+    H.line(ctx,{x:-21,y:4},{x:4,y:2.5},{lw:1.1,color:dark,seed:111,amp:.35,double:false});
+    H.line(ctx,{x:-26,y:-2},{x:-26,y:3},{lw:1.2,color:dark,seed:112,amp:.25,double:false});
+    /* 分叉根的结节纹 */
+    H.poly(ctx,[{x:1,y:-4},{x:7,y:-2},{x:7,y:2},{x:1,y:4}],
+      {fill:'none',color:dark,lw:1.1,seed:113,close:true,amp:.25,double:false});
+  }else if(kind==='bomb'){
+    H.circle(ctx,0,3,13,{fill:'#3A3833',color:INK,lw:2.6,seed:111});
+    H.line(ctx,{x:2,y:-10},{x:8,y:-19},{lw:2.4,seed:112,amp:.4});
+    H.poly(ctx,starPts(9,-21,5,2),{fill:BRICK,lw:1.6,seed:113,close:true});
+    H.circle(ctx,-4,1,3,{fill:'#ffffff55',stroke:false,seed:114,amp:.2});
+  }else if(kind==='cake'){
+    H.poly(ctx,[{x:-15,y:2},{x:15,y:2},{x:13,y:15},{x:-13,y:15}],{fill:'#F6D9B0',lw:2.3,seed:121,close:true});
+    H.poly(ctx,[{x:-15,y:2},{x:-9,y:-6},{x:-3,y:1},{x:4,y:-7},{x:10,y:1},{x:15,y:2}],{fill:'#FFF6E8',lw:2.2,seed:122,close:true});
+    H.line(ctx,{x:0,y:-10},{x:0,y:-17},{lw:2,seed:123,amp:.3});
+    H.circle(ctx,0,-19,3,{fill:BRICK,stroke:false,seed:124,amp:.2});
+    H.circle(ctx,-6,8,1.8,{fill:PINK,stroke:false,seed:125,amp:.2});
+    H.circle(ctx,6,10,1.8,{fill:PINK,stroke:false,seed:126,amp:.2});
+  }else if(kind==='croissant'){
+    H.poly(ctx,[{x:-17,y:7},{x:-12,y:-5},{x:0,y:-10},{x:12,y:-5},{x:17,y:7},{x:8,y:3},{x:0,y:6},{x:-8,y:3}],{fill:'#E2AA55',lw:2.4,seed:131,close:true});
+    H.line(ctx,{x:-6,y:-4},{x:-4,y:3},{lw:1.7,seed:132,amp:.3});
+    H.line(ctx,{x:5,y:-4},{x:3,y:3},{lw:1.7,seed:133,amp:.3});
+  }else if(kind==='strawberry'){
+    H.poly(ctx,[{x:-12,y:-3},{x:0,y:-6},{x:12,y:-3},{x:9,y:9},{x:0,y:15},{x:-9,y:9}],{fill:BRICK,lw:2.3,seed:141,close:true});
+    H.poly(ctx,[{x:-11,y:-5},{x:0,y:-12},{x:11,y:-5},{x:0,y:-2}],{fill:'#79A36A',lw:2,seed:142,close:true});
+    ['-6,1','2,3','-1,9','6,8'].forEach((q,i)=>{const a=q.split(',');H.circle(ctx,+a[0],+a[1],1.3,{fill:YEL,stroke:false,seed:143+i,amp:.1});});
+  }else if(kind==='tea'){
+    H.poly(ctx,[{x:-14,y:-6},{x:11,y:-6},{x:9,y:10},{x:-11,y:10}],{fill:'#FFF8EA',lw:2.3,seed:151,close:true});
+    H.line(ctx,{x:-14,y:-6},{x:11,y:-6},{lw:2.4,seed:152,amp:.3});
+    H.poly(ctx,[{x:11,y:-3},{x:19,y:-3},{x:19,y:5},{x:10,y:5}],{fill:'none',lw:2.2,seed:153,close:true});
+    H.line(ctx,{x:-6,y:-13},{x:-3,y:-9},{lw:1.7,seed:154,amp:.5});
+    H.line(ctx,{x:2,y:-14},{x:0,y:-9},{lw:1.7,seed:155,amp:.5});
+  }else if(kind==='candy'){
+    H.poly(ctx,[{x:-16,y:0},{x:-9,y:-7},{x:-9,y:7}],{fill:PINK,lw:2,seed:161,close:true});
+    H.poly(ctx,[{x:16,y:0},{x:9,y:-7},{x:9,y:7}],{fill:PINK,lw:2,seed:162,close:true});
+    H.circle(ctx,0,0,9,{fill:'#FFF1C9',lw:2.4,seed:163});
+    H.line(ctx,{x:-3,y:-4},{x:3,y:4},{lw:2,seed:164,amp:.3});
+  }else if(kind==='gift'){
+    H.poly(ctx,[{x:-14,y:-3},{x:14,y:-3},{x:14,y:13},{x:-14,y:13}],{fill:BLUE,lw:2.4,seed:171,close:true});
+    H.poly(ctx,[{x:-16,y:-9},{x:16,y:-9},{x:16,y:-3},{x:-16,y:-3}],{fill:'#DCEBF2',lw:2.2,seed:172,close:true});
+    H.line(ctx,{x:0,y:-9},{x:0,y:13},{lw:2.2,seed:173,amp:.3});
+    H.poly(ctx,[{x:0,y:-9},{x:-7,y:-16},{x:-2,y:-18},{x:0,y:-12}],{fill:PINK,lw:1.8,seed:174,close:true});
+    H.poly(ctx,[{x:0,y:-9},{x:7,y:-16},{x:2,y:-18},{x:0,y:-12}],{fill:PINK,lw:1.8,seed:175,close:true});
+  }else if(kind==='sticker'){
+    H.poly(ctx,starPts(0,0,16,7),{fill:YEL,lw:2.4,seed:181,close:true});
+    H.circle(ctx,-4,-2,1.8,{fill:INK,stroke:false,seed:182,amp:.1});
+    H.circle(ctx,4,-2,1.8,{fill:INK,stroke:false,seed:183,amp:.1});
+    H.line(ctx,{x:-4,y:4},{x:4,y:4},{lw:1.8,seed:184,amp:.2});
+  }
+  ctx.restore();
+}
+
+/* ---------------- 纸张底纹 / 气泡 / 装饰 ---------------- */
+function paperBg(ctx,x,y,w,h,seed){
+  ctx.fillStyle=PAPER;ctx.fillRect(x,y,w,h);
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  for(let i=0;i<Math.min(260,w*h/2600);i++){
+    const px=x+rnd(seed+i*2.3)*w,py=y+rnd(seed+i*3.9+11)*h;
+    ctx.fillStyle='#8a7d5a'+(rnd(seed+i*5.1)>0.6?'14':'0b');
+    ctx.fillRect(px,py,1.4,1.4);
+  }
+  for(let i=0;i<5;i++){
+    const px=x+rnd(seed+i*7.7+300)*w,py=y+rnd(seed+i*4.4+500)*h;
+    ctx.fillStyle='#b9a5880c';ctx.beginPath();ctx.ellipse(px,py,16+rnd(seed+i)*26,9+rnd(seed+i+2)*16,rnd(seed+i+3)*3,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+  /* 手绘纸边框 */
+  H.rect(ctx,x+7,y+7,w-14,h-14,{fill:'none',color:'#00000018',lw:1.6,seed:seed+9,amp:1.6,double:false,straight:true});
+}
+function bubble(ctx,x,y,w,h,lines,seed,accent){
+  const pts=[];
+  const corners=[[x+14,y],[x+w-14,y],[x+w,y+12],[x+w,y+h-12],[x+w-14,y+h],[x+14,y+h],[x,y+h-12],[x,y+12]];
+  for(const c of corners)pts.push({x:c[0],y:c[1]});
+  H.poly(ctx,pts,{fill:'#FFFDF5',color:INK,lw:2.6,seed:seed||1,close:true,amp:1.4});
+  /* 小尾巴 */
+  H.poly(ctx,[{x:x+w*.62,y:y+h-2},{x:x+w*.72,y:y+h+13},{x:x+w*.78,y:y+h-1}],{fill:'#FFFDF5',color:INK,lw:2.2,seed:(seed||1)+3,close:true,amp:.6});
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  lines.forEach((ln,i)=>{
+    const yy=y+h*(i+1)/(lines.length+1);
+    ctx.font=(ln.bold?'bold ':'')+(ln.size||17)+'px KaiTi, STKaiti, serif';
+    if(ln.color){ctx.fillStyle=ln.color;ctx.fillText(ln.t,x+w/2,yy);}
+    else{
+      /* 逐字上色，实现「我愿意」粉红强调 */
+      if(accent&&ln.t.indexOf(accent)>=0){
+        const pre=ln.t.slice(0,ln.t.indexOf(accent)),post=ln.t.slice(ln.t.indexOf(accent)+accent.length);
+        ctx.fillStyle=INK;
+        const wAll=ctx.measureText(ln.t).width,wPre=ctx.measureText(pre).width,wAcc=ctx.measureText(accent).width;
+        let sx=x+w/2-wAll/2;ctx.textAlign='left';
+        ctx.fillText(pre,sx,yy);sx+=wPre;ctx.fillStyle=PINK;ctx.fillText(accent,sx,yy);sx+=wAcc;ctx.fillStyle=INK;ctx.fillText(post,sx,yy);
+        ctx.textAlign='center';
+      }else{ctx.fillStyle=INK;ctx.fillText(ln.t,x+w/2,yy);}
+    }
+  });
+}
+function doodle(ctx,x,y,k,seed,rot){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);
+  if(k===0){/* 小花 */H.circle(ctx,0,0,2.6,{fill:YEL,lw:1.4,seed:seed});
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2;H.ellipse(ctx,Math.cos(a)*6,Math.sin(a)*6,3.4,2.6,{fill:'#FFFDF5',color:'#00000055',lw:1.2,seed:seed+i,amp:.3});}}
+  else if(k===1){/* 手写小字 */ctx.font='12px KaiTi, serif';ctx.fillStyle='#8a7d5a99';ctx.fillText('ps. 慢慢来',0,0);}
+  else if(k===2){/* 虚线圈 */ctx.setLineDash([5,5]);H.circle(ctx,0,0,13,{fill:'none',color:'#00000030',lw:1.4,seed:seed,double:false,amp:.5});ctx.setLineDash([]);}
+  else{H.line(ctx,{x:-9,y:0},{x:9,y:0},{lw:1.4,color:'#00000033',seed:seed,double:false});H.line(ctx,{x:-5,y:5},{x:6,y:5},{lw:1.4,color:'#00000033',seed:seed+1,double:false});}
+  ctx.restore();
+}
+
+/* ---------------- 首页主视觉：圈里弹琴的人 & 圈外挑衅的客人 ---------------- */
+function fitCanvas(cv,lw,lh){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=lw*dpr;cv.height=lh*dpr;
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return ctx;
+}
+/* 坐着弹吉他的小人（忧伤文艺款） */
+function drawGuitarist(ctx,x,y,s,o){
+  o=o||{};const seed=o.seed||41,cloth=o.cloth||GREEN;
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  /* 盘腿 */
+  H.ellipse(ctx,-8,14,14,6,{fill:'#2E3A31',color:INK,lw:2.6,seed:seed+1,n:18});
+  H.ellipse(ctx,9,14,13,5.6,{fill:'#3B4A3F',color:INK,lw:2.6,seed:seed+2,n:18});
+  /* 身体 */
+  H.poly(ctx,[{x:-14,y:-12},{x:14,y:-12},{x:16,y:12},{x:-16,y:12}],{fill:cloth,color:INK,lw:3,seed:seed+3,close:true});
+  /* 吉他：8 字琴身 + 琴颈（斜向上） */
+  ctx.save();ctx.translate(3,2);ctx.rotate(-.5);
+  H.circle(ctx,0,-7,8.5,{fill:'#C07850',color:INK,lw:2.6,seed:seed+4});
+  H.circle(ctx,1,7,12.5,{fill:'#C07850',color:INK,lw:2.6,seed:seed+5});
+  H.circle(ctx,1,1,3.2,{fill:'#5A3A28',stroke:false,seed:seed+6,amp:.2});
+  H.line(ctx,{x:-1,y:-4},{x:4,y:9},{lw:1.4,color:'#FFFDF5',seed:seed+7,double:false,amp:.2});
+  H.line(ctx,{x:2,y:-4},{x:7,y:9},{lw:1.4,color:'#FFFDF5',seed:seed+8,double:false,amp:.2});
+  H.poly(ctx,[{x:-4,y:-14},{x:-22,y:-26},{x:-26,y:-22},{x:-8,y:-11}],{fill:'#8A6A46',color:INK,lw:2.4,seed:seed+9,close:true});
+  ctx.restore();
+  /* 手臂：左手按弦、右手拨弦 */
+  H.line(ctx,{x:-14,y:-7},{x:-22,y:-16},{lw:3,seed:seed+10,amp:.5});
+  H.circle(ctx,-23,-17,3.2,{fill:'#FFFDF5',lw:2.2,seed:seed+11});
+  H.line(ctx,{x:14,y:-6},{x:8,y:8},{lw:3,seed:seed+12,amp:.5});
+  H.circle(ctx,8,10,3.2,{fill:'#FFFDF5',lw:2.2,seed:seed+13});
+  /* 脸 + 头发 */
+  H.ellipse(ctx,0,-36,24,25,{fill:'#FFFDF5',color:INK,lw:3,seed:seed+14,n:26});
+  H.poly(ctx,[{x:-24,y:-34},{x:-23,y:-51},{x:-13,y:-62},{x:0,y:-71},{x:13,y:-62},{x:23,y:-51},{x:24,y:-34},
+    {x:18,y:-43},{x:9,y:-48},{x:0,y:-46},{x:-9,y:-48},{x:-18,y:-43}],
+    {fill:o.hairColor||'#2A2924',color:INK,lw:3,seed:seed+15,close:true});
+  drawFace(ctx,o.expr||'sad',seed);
+  /* 飘出来的音符 */
+  ctx.font='15px serif';ctx.fillStyle='#8a7d5ab0';ctx.fillText('♪',34,-46);
+  ctx.font='12px serif';ctx.fillStyle='#8a7d5a80';ctx.fillText('♪',44,-32);
+  ctx.restore();
+}
+function drawHomeScene(){
+  const cv=$('#homeCv'),W=350,Hh=252,ctx=fitCanvas(cv,W,Hh);
+  cv.style.width='100%';cv.style.maxWidth='350px';cv.style.height='auto';
+  ctx.clearRect(0,0,W,Hh);
+  /* 地上的大圈：画地为牢 */
+  H.ellipse(ctx,240,212,94,27,{fill:'#2E8B8614',color:TEAL,lw:3.4,seed:61,n:34});
+  ctx.setLineDash([6,7]);
+  H.ellipse(ctx,240,212,80,20,{color:TEAL,lw:1.6,seed:62,double:false,amp:.6});
+  ctx.setLineDash([]);
+  /* 圈外：黑框眼镜的礼帽先生，指着圈内挑衅 */
+  drawPerson(ctx,86,182,1.02,Object.assign({},LOOK_ENEMY,{expr:'smirk'}));
+  /* 圈内：忧伤文艺、抱着吉他的小人 */
+  H.ellipse(ctx,250,196,20,5,{fill:'#00000010',stroke:false,seed:63,amp:.4});
+  drawGuitarist(ctx,250,168,1.02,LOOK_PLAYER);
+  /* 对话框 */
+  bubble(ctx,58,4,234,64,[{t:'我愿意和你',size:17},{t:'一起浪费时间',size:17}],77,'我愿意');
+  /* 小装饰 */
+  doodle(ctx,26,52,0,51,-.2);
+  doodle(ctx,322,120,2,53,.3);
+}
+
+/* ---------------- 零食柜 ---------------- */
+function renderWardrobe(){
+  const n=SAVE.duck;
+  /* 架子画布：只放鸭舌 */
+  const cv=$('#wardCv'),ctx=fitCanvas(cv,320,150);
+  ctx.clearRect(0,0,320,150);
+  H.line(ctx,{x:24,y:66},{x:296,y:66},{lw:3,seed:610,amp:.8});
+  H.line(ctx,{x:24,y:136},{x:296,y:136},{lw:3,seed:611,amp:.8});
+  if(n>0){
+    const row1=Math.min(n,5),row2=Math.max(0,Math.min(n-5,5));
+    for(let i=0;i<row1;i++)drawIcon(ctx,60+i*56,50,'duck',.85);
+    for(let i=0;i<row2;i++)drawIcon(ctx,60+i*56,120,'duck',.85);
+    ctx.font='12px KaiTi, serif';ctx.fillStyle=MUTED;ctx.textAlign='center';
+    if(n>10){ctx.fillStyle=BRICK;ctx.fillText('……还有 '+(n-10)+' 只',160,88);}
+  }else{
+    ctx.font='14px KaiTi, serif';ctx.fillStyle=MUTED;ctx.textAlign='center';
+    ctx.fillText('柜子还空着，去纸上圈鸭舌吧～',160,88);
+  }
+  /* 清单墙 */
+  $('#wardOpts').innerHTML='<div class="wall"><div class="sticker'+(n?'':' dim')+'"><canvas id="cico0"></canvas>'
+    +'<div>鸭舌'+(n?' ×'+n:' · 未获得')+'</div></div></div>';
+  const cx=fitCanvas($('#cico0'),52,52);
+  cx.clearRect(0,0,52,52);drawIcon(cx,26,27,'duck',.75);
+}
+
+/* =====================================================================
+   游戏引擎：全部计时基于 G.t（游戏内时钟），暂停时冻结，切后台不会偷袭
+   ===================================================================== */
+const now=()=>performance.now();
+let GC=null,GSCALE=1,G=null,PAUSED=false,RAF=0,TOAST_TIMER=0,GTOKEN=0;
+const DEFAULT_TIP='';
+const PLAYER_R=13;
+
+function resizeGame(){
+  const stage=$('#stage'),r=stage.getBoundingClientRect();
+  if(r.width<2||r.height<2)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const scale=Math.min(r.width/VIEW.w,r.height/VIEW.h);
+  const cv=$('#gameCv');
+  cv.style.width=(VIEW.w*scale)+'px';cv.style.height=(VIEW.h*scale)+'px';
+  cv.width=Math.round(VIEW.w*dpr);cv.height=Math.round(VIEW.h*dpr);
+  GC=cv.getContext('2d');GC.setTransform(dpr,0,0,dpr,0,0);GSCALE=scale;
+}
+function toWorld(e){
+  const cv=$('#gameCv'),r=cv.getBoundingClientRect();
+  const c=(G&&G.camLock)?G.camLock:(G?G.cam:{x:0,y:0});
+  return {x:(e.clientX-r.left)*VIEW.w/r.width+c.x,y:(e.clientY-r.top)*VIEW.h/r.height+c.y};
+}
+function toast(msg){
+  const el=$('#toast');el.textContent=msg;el.classList.add('on');
+  clearTimeout(TOAST_TIMER);TOAST_TIMER=setTimeout(()=>el.classList.remove('on'),2100);
+}
+function setTip(msg,ms){
+  if(!G)return;G.tipUntil=G.t+(ms||2200);
+  const el=$('#gTip');if(el.textContent!==msg)el.textContent=msg;
+}
+function updateHearts(){
+  if(!G)return;
+  let s='';for(let i=0;i<3;i++)s+='<i style="color:'+PINK+'"'+(i>=G.lives?' class="off"':'')+'>♥</i>';
+  $('#hearts').innerHTML=s;
+}
+
+/* ---------------- 开局 / 结束 ---------------- */
+function startLevel(n){
+  n=clamp(n,1,LEVELS.length);
+  const L=LEVELS[n-1],mw=L.map[0],mh=L.map[1];
+  const cam0={x:clamp(mw/2-VIEW.w/2,0,Math.max(0,mw-VIEW.w)),
+              y:clamp(mh-92-VIEW.h/2,0,Math.max(0,mh-VIEW.h))};
+  G={
+    token:++GTOKEN,n,L,map:{w:mw,h:mh},t:0,lastT:now(),elapsed:0,state:'play',
+    player:{x:mw/2,y:mh-92,expr:'blank',invuln:0},lives:3,firstShotAt:0,
+    /* 敌人坐标按「开局视口」定位，地图扩大后也不会跑到屏幕外 */
+    enemies:L.enemies.map((e,i)=>({cfg:e,x:e.x+cam0.x,y:e.y+cam0.y,seed:60+i*13,frozen:-1,
+      nextShot:900+(e.offset||0),warnAt:0,warnAngle:e.angle,shotIdx:0,phase:i*1.7})),
+    bullets:[],particles:[],
+    drawing:false,path:[],startPt:null,camLock:null,
+    shields:[],traces:[],pendingBombs:[],bombPending:0,
+    target:{x:L.target[0],y:L.target[1],got:false},
+    foods:L.foods.map(f=>({x:f[0],y:f[1],kind:f[2],got:false})),
+    bombs:L.bombs.map(b=>({x:b[0],y:b[1],state:'idle'})),
+    hidden:L.hidden.map(h=>({x:h[0],y:h[1],reward:h[2],found:false})),
+    loot:{duck:0,points:0},
+    cam:{x:cam0.x,y:cam0.y},
+    tip:'',tipUntil:0,timerTxt:''
+  };
+  PAUSED=false;
+  $('#ov-pause').classList.remove('on');$('#ov-result').classList.remove('on');
+  go('game');
+  $('#gLevelName').textContent='第 '+n+' 关';
+  $('#gGoal').textContent='目标：圈住鸭舌';
+  /* 规则教学只在第 1 关出现 */
+  if(n===1)setTip('按住纸面画一个圈，回到起点附近就会「咔」地合上。把鸭舌圈进去就过关啦。',6500);
+  else{G.tipUntil=G.t+1;const el=$('#gTip');if(el.textContent!=='')el.textContent='';}
+  updateHearts();resizeGame();
+  G.lastT=now();
+  if(!RAF)RAF=requestAnimationFrame(loop);
+}
+function fail(reason){
+  if(!G||G.state!=='play')return;
+  G.state='over';G.drawing=false;G.path=[];G.camLock=null;
+  SFX.lose();
+  const tok=G.token;
+  setTimeout(()=>{if(G&&G.token===tok)showResult(false,'',reason);},430);
+}
+function win(){
+  if(!G||G.state!=='play')return;
+  G.state='win';G.drawing=false;G.camLock=null;
+  SFX.win();
+  SAVE.points+=G.loot.points+10;
+  SAVE.duck+=1;
+  if(SAVE.cleared.indexOf(G.n)<0)SAVE.cleared.push(G.n);
+  SAVE.unlocked=Math.max(SAVE.unlocked,Math.min(LEVELS.length,G.n+1));
+  save();
+  const tok=G.token;
+  /* 最后一关：不弹结算卡，直接进结局动画（把零食柜里的鸭舌送给客人） */
+  if(G.n>=LEVELS.length){setTimeout(()=>{if(G&&G.token===tok)startEnding();},720);return;}
+  setTimeout(()=>{if(G&&G.token===tok)showResult(true,'');},720);
+}
+
+/* ---------------- 结局动画：送鸭舌 · 好久不见 · 满屏星星 ---------------- */
+let END=null;
+function startEnding(){
+  const ducks=SAVE.duck;
+  SAVE.duck=0;SAVE.ending=true;save();
+  go('ending');
+  $('#endFoot').classList.remove('show');
+  const scr=$('#scr-ending'),cv=$('#endCv');
+  /* 用 #app 的稳定尺寸，避免 display:flex 的 screen 读到偏小的 clientHeight */
+  const app=$('#app');
+  const w=Math.max(300,app.clientWidth||390),h=Math.max(560,app.clientHeight||780);
+  END={ctx:fitCanvas(cv,w,h),w:w,h:h,t0:now(),ducks:ducks,shownDucks:0,said:false,starT:0,stars:[]};
+  requestAnimationFrame(endLoop);
+}
+function endLoop(){
+  if(!END||!$('#scr-ending').classList.contains('on')){END=null;return;}
+  requestAnimationFrame(endLoop);
+  const ctx=END.ctx,W=END.w,Hh=END.h,e=now()-END.t0;
+  ctx.clearRect(0,0,W,Hh);
+  paperBg(ctx,0,0,W,Hh,4242);
+  const gy=Hh*.58;
+  /* 地上的圈 + 弹琴的小人 */
+  H.ellipse(ctx,W*.66,gy+46,96,26,{fill:'#2E8B8614',color:TEAL,lw:3.2,seed:4310,n:34});
+  H.ellipse(ctx,W*.66,gy+10,18,5,{fill:'#00000010',stroke:false,seed:4311,amp:.4});
+  drawGuitarist(ctx,W*.66,gy-18,1.05,LOOK_PLAYER);
+  /* 客人（黑框眼镜，收到礼物后乐开花；和好时不再指着对方） */
+  drawPerson(ctx,W*.28,gy-2,1.08,Object.assign({},LOOK_ENEMY,{expr:END.starT?'happy':'smirk',point:false}));
+  /* 把零食柜里的鸭舌一只只送到客人脚边：起飞后圈里就少一只 */
+  const N=Math.min(END.ducks,12),dur=720;
+  let launched=0,landed=0;
+  for(let i=0;i<N;i++){
+    const dep=700+i*260,tt=(e-dep)/dur;
+    if(e<dep)continue;
+    launched++;
+    if(tt>=1){landed++;continue;}
+    const fx=W*.66+20,fy=gy+30,tx=W*.28+14,ty=gy+34;
+    const mx=lerp(fx,tx,tt),my=lerp(fy,ty,tt)-Math.sin(tt*Math.PI)*90;
+    ctx.save();ctx.translate(mx,my);ctx.rotate(Math.sin(tt*6)*.3);drawIcon(ctx,0,0,'duck',.6);ctx.restore();
+    if(!END['_p'+i]){END['_p'+i]=1;SFX.pluck(i);}
+  }
+  /* 圈里还没送出的 / 客人已收到的 */
+  const remain=N-launched;
+  for(let i=0;i<remain;i++)drawIcon(ctx,W*.66+26+(i%3)*16,gy+26+Math.floor(i/3)*13,'duck',.6);
+  for(let i=0;i<landed;i++)drawIcon(ctx,W*.28-6+(i%3)*16,gy+38+Math.floor(i/3)*13,'duck',.6);
+  /* 零食柜清空的小字 */
+  if(END.ducks>0&&e>500&&e<700+N*260+400){
+    ctx.font='12px KaiTi, serif';ctx.fillStyle=MUTED;ctx.textAlign='center';
+    ctx.fillText('把零食柜里的鸭舌，全都送给你',W*.5,gy+96);
+  }
+  /* 说那句话：打字机对话框 */
+  const line='嘿，好久不见。';
+  const bubbleAt=700+N*260+300;
+  if(e>bubbleAt){
+    const nch=Math.min(line.length,Math.floor((e-bubbleAt)/130)+1);
+    if(nch>(END.saidN||0)){END.saidN=nch;SFX.typechar();}
+    if(nch>=line.length&&!END.said){END.said=true;SFX.pluck(1);}
+    bubble(ctx,W*.5-110,Hh*.14,220,58,[{t:line.slice(0,nch),size:20}],4320);
+  }
+  /* 说完 → 满屏黄色小星星 */
+  const starAt=bubbleAt+line.length*130+900;
+  if(e>starAt){
+    if(!END.starT){END.starT=e;SFX.sparkle();$('#endFoot').classList.add('show');
+      for(let i=0;i<46;i++)END.stars.push({x:rnd(i*3.7)*W,y:rnd(i*5.1+2)*Hh,
+        r:4+rnd(i*7.3)*7,ph:rnd(i*9.1)*6.28,vy:.3+rnd(i*2.9)*.8,sp:.7+rnd(i*4.7)*.8});}
+  }
+  if(END.starT){
+    const st=(e-END.starT)/1000;
+    for(const s of END.stars){
+      const y=(s.y+st*22*s.vy)%Hh;
+      const tw=.55+.45*Math.sin(st*5*s.sp+s.ph);
+      ctx.save();ctx.globalAlpha=tw;ctx.translate(s.x,y);ctx.rotate(Math.sin(st*2+s.ph)*.25);
+      H.poly(ctx,starPts(0,0,s.r,s.r*.42),{fill:YEL,color:INK,lw:1.4,seed:4330+s.r,close:true,amp:.3});
+      ctx.restore();
+    }
+  }
+}
+/* 结局说完话后，点任意处也能回首页（按钮之外的兜底） */
+$('#endCv').addEventListener('click',function(){if(END&&END.starT)go('home');});
+
+/* ---------------- 画线 ---------------- */
+function cancelDraw(silent){
+  if(!G)return;
+  G.drawing=false;G.path=[];G.camLock=null;
+  if(G.startPt){G.player.x=G.startPt.x;G.player.y=G.startPt.y;}
+  if(!silent)setTip('线散掉了',1400);
+}
+function hitPlayer(){
+  G.lives--;G.player.invuln=700;G.player.expr='dizzy';
+  burst(G.player.x,G.player.y,'paper');SFX.hit();updateHearts();
+  setTip('哎哟，被擦到了！还剩 '+G.lives+' 颗心。',1700);
+  if(G.lives<=0)fail('life');
+}
+function closeDraw(){
+  const pts=thin(G.path,5);
+  G.drawing=false;G.path=[];G.camLock=null;
+  if(pts.length<8||polyArea(pts)<300){cancelDraw(false);setTip('圈太小啦，画大一点～',1600);return;}
+  let ip=centroid(pts);
+  if(!polyHit(ip,pts)){
+    ip={x:(ip.x+pts[0].x)/2,y:(ip.y+pts[0].y)/2};
+    if(!polyHit(ip,pts))ip={x:pts[0].x,y:pts[0].y};
+  }
+  G.player.x=ip.x;G.player.y=ip.y;
+  const selfIn=polyHit(G.player,pts);
+  G.traces.push({pts:pts});if(G.traces.length>6)G.traces.shift();
+  /* 圈住敌人 → 暂停移动与射击 */
+  let trapped=0;
+  for(const e of G.enemies){if(polyHit(e,pts)){e.frozen=G.t+3000;e.warnAt=0;trapped++;}}
+  if(trapped)SFX.boing();
+  /* 目标鸭舌 */
+  if(!G.target.got&&polyHit(G.target,pts)){
+    G.target.got=true;G.loot.duck=1;SFX.collect();burst(G.target.x,G.target.y,'star');
+    setTip('圈到鸭舌啦！',1600);
+  }
+  /* 可见点心：圈到转积分（柜里只收鸭舌） */
+  for(const fd of G.foods){
+    if(!fd.got&&polyHit(fd,pts)){fd.got=true;G.loot.points+=5;
+      SFX.collect();burst(fd.x,fd.y,'star');toast('圈到一份点心 · +5');}
+  }
+  /* 隐藏礼物：圈到前没有任何提示 */
+  for(const hd of G.hidden){
+    if(!hd.found&&polyHit(hd,pts)){
+      hd.found=true;SFX.collect();burst(hd.x,hd.y,'star');
+      G.loot.points+=8;
+      if(hd.reward==='sticker')toast('呀！纸里翻出隐藏的小惊喜 · +8');
+      else toast('呀！发现藏起来的点心 · +8');
+    }
+  }
+  /* 炸弹礼物 */
+  let hasBomb=false;
+  for(const bm of G.bombs){
+    if(bm.state==='idle'&&polyHit(bm,pts)){bm.state='blink';G.pendingBombs.push(bm);hasBomb=true;}
+  }
+  /* 防守圈 */
+  if(selfIn){
+    G.shields.push({pts:pts,until:G.t+4000});SFX.shield();
+    if(!G.target.got)setTip('保护罩撑起来啦 · 4 秒',1700);
+  }else if(!trapped&&!G.target.got){setTip('没圈住小人',1400);}
+  if(trapped&&!G.target.got)setTip('圈住了 '+trapped+' 位 nana！',1600);
+  /* 结算顺序：收集 → 炸弹预警 → 爆炸 → 通关判定 */
+  if(hasBomb){G.bombPending=G.t+950;setTip('圈到炸弹！看好范围…',1500);}
+  else if(G.target.got){
+    const tok=G.token;
+    setTimeout(()=>{if(G&&G.token===tok&&G.state==='play')win();},430);
+  }
+}
+function explode(){
+  G.bombPending=0;SFX.bomb();
+  let hurt=false;
+  for(const bm of G.pendingBombs){bm.state='done';burst(bm.x,bm.y,'boom');if(dist(G.player,bm)<68)hurt=true;}
+  G.pendingBombs=[];
+  if(hurt){
+    G.lives--;G.player.invuln=700;G.player.expr='dizzy';updateHearts();
+    setTip('砰！掉了一颗心 · 只扣一次',1800);
+    if(G.lives<=0){fail('life');return;}
+  }
+  if(G.target.got&&G.state==='play'){
+    const tok=G.token;
+    setTimeout(()=>{if(G&&G.token===tok&&G.state==='play')win();},480);
+  }
+}
+
+/* ---------------- 输入 ---------------- */
+function onDown(e){
+  if(!G||G.state!=='play'||PAUSED)return;
+  e.preventDefault();
+  /* 第 2 关起：nana 开第一炮之前不许画线 */
+  if(G.n>=2&&!G.firstShotAt){setTip('等 nana 先开炮，再动笔。',1600);return;}
+  if(ACTX&&ACTX.state==='suspended')ACTX.resume();
+  const p=toWorld(e);
+  p.x=clamp(p.x,10,G.map.w-10);p.y=clamp(p.y,10,G.map.h-10);
+  G.shields=[];                       /* 开始下一次画线 → 保护结束 */
+  G.drawing=true;G.path=[p];G.startPt={x:p.x,y:p.y};
+  G.camLock={x:G.cam.x,y:G.cam.y};   /* 手势期间锁镜头，保证跟手 */
+  G.player.x=p.x;G.player.y=p.y;
+  if(G.n===1)setTip('沿着想好的圈慢慢画，回到起点附近就合上。',2400);
+  try{e.target.setPointerCapture(e.pointerId);}catch(err){}
+}
+function onMove(e){
+  if(!G||!G.drawing||G.state!=='play'||PAUSED)return;
+  e.preventDefault();
+  const p=toWorld(e);
+  p.x=clamp(p.x,10,G.map.w-10);p.y=clamp(p.y,10,G.map.h-10);
+  const last=G.path[G.path.length-1];
+  if(dist(p,last)<4)return;
+  G.path.push(p);
+  if(G.path.length>700)G.path=[G.path[0]].concat(thin(G.path.slice(1),6));
+  G.player.x=p.x;G.player.y=p.y;
+  if(G.path.length>14&&dist(p,G.startPt)<20)closeDraw();
+}
+function onUp(e){
+  if(!G||!G.drawing)return;
+  cancelDraw(false);
+}
+
+/* ---------------- 粒子 ---------------- */
+function burst(x,y,type){
+  if(!G)return;
+  const n=type==='boom'?28:(type==='star'?13:9);
+  for(let i=0;i<n;i++){
+    const a=rnd(G.t*.07+i*3.3)*Math.PI*2,sp=(type==='boom'?2.4:1.2)+rnd(G.t*.05+i*7.7)*2.2;
+    G.particles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.1,life:1,
+      r:(type==='boom'?2.2:1.8)+rnd(i*11+G.t*.03)*2.6,
+      color:type==='star'?YEL:(type==='boom'?BRICK:(type==='paper'?'#FFFDF5':INK)),
+      paper:type==='paper'});
+  }
+}
+function updateParticles(f){
+  for(let i=G.particles.length-1;i>=0;i--){
+    const p=G.particles[i];p.x+=p.vx*f;p.y+=p.vy*f;p.vy+=.075*f;p.life-=f*.024;
+    if(p.life<=0)G.particles.splice(i,1);
+  }
+}
+
+/* ---------------- 每帧更新 ---------------- */
+function update(dt){
+  const f=dt/16.667;
+  G.t+=dt;G.elapsed+=dt;
+  /* 画线时的铅笔沙沙声 */
+  if(G.drawing&&G.t-(G.lastPencil||0)>140){G.lastPencil=G.t;SFX.pencil();}
+  updateParticles(f);
+  G.player.invuln=Math.max(0,G.player.invuln-dt);
+  if(G.bombPending&&G.t>=G.bombPending)explode();
+  if(G.state!=='play')return;
+  /* 敌人：到处移动 + 预警 + 炮弹朝小人发射 */
+  for(const e of G.enemies){
+    if(e.frozen>G.t)continue;
+    const c=e.cfg;
+    /* 一直挪动（漂移散步 / 大范围游走），预警时也不停下 */
+    const ph=e.phase||0;
+    const vx=Math.sin(G.t*.00062+ph)*c.speed*(c.move==='roam'?1.7:1.15);
+    const vy=Math.cos(G.t*.00047+ph*1.4)*c.speed*.5;
+    e.x=clamp(e.x+vx*f,42,G.map.w-42);
+    e.y=clamp(e.y+vy*f,62,Math.min(G.map.h-70,G.cam.y+VIEW.h*.58));
+    if(e.warnAt){
+      if(G.t-e.warnAt>=c.warn){fire(e);e.warnAt=0;e.nextShot=G.t+c.interval;}
+    }else if(G.t>=e.nextShot){
+      e.warnAt=G.t;
+      /* 无论哪种弹，都朝小人当前位置瞄准 */
+      e.warnAngle=Math.atan2(G.player.y-e.y,G.player.x-e.x);
+      SFX.warn();
+    }
+  }
+  /* 炮弹 + 碰撞 */
+  for(let i=G.bullets.length-1;i>=0;i--){
+    const b=G.bullets[i];
+    b.x+=b.vx*f;b.y+=b.vy*f;b.life+=dt;
+    b.trail.push({x:b.x,y:b.y});if(b.trail.length>7)b.trail.shift();
+    if(b.x<-24||b.y<-24||b.x>G.map.w+24||b.y>G.map.h+24||b.life>7000){G.bullets.splice(i,1);continue;}
+    /* ① 未闭合活动线：立即整关失败 */
+  if(G.drawing&&G.path.length>1){
+    let hitLine=false;
+    for(let k=1;k<G.path.length;k++){if(segDist(b,G.path[k-1],G.path[k])<b.r+3.2){hitLine=true;break;}}
+    if(hitLine){burst(b.x,b.y,'ink');fail('line');return;}
+  }
+  /* ② 已闭合防守边界：炮弹消散 */
+  let blocked=false;
+  for(const sh of G.shields){
+    for(let k=1;k<sh.pts.length;k++){if(segDist(b,sh.pts[k-1],sh.pts[k])<b.r+3.6){blocked=true;break;}}
+    if(blocked)break;
+  }
+  if(blocked){burst(b.x,b.y,'ink');SFX.pop();G.bullets.splice(i,1);continue;}
+    /* ③ 玩家 */
+    const inShield=G.shields.some(sh=>polyHit(G.player,sh.pts));
+    if(dist(b,G.player)<b.r+PLAYER_R){
+      if(!inShield&&G.player.invuln<=0)hitPlayer();
+      else burst(b.x,b.y,'ink');
+      G.bullets.splice(i,1);
+      if(G.state!=='play')return;
+    }
+  }
+  /* 清理过期保护 */
+  G.shields=G.shields.filter(sh=>sh.until>G.t);
+  /* 表情 */
+  G.player.expr=G.player.invuln>0?'dizzy':(G.target.got?'happy':'blank');
+  /* 镜头：只在没画线时平滑跟随（画线时锁死，保证手感） */
+  if(!G.drawing){
+    const tx=clamp(G.player.x-VIEW.w/2,0,Math.max(0,G.map.w-VIEW.w));
+    const ty=clamp(G.player.y-VIEW.h/2,0,Math.max(0,G.map.h-VIEW.h));
+    G.cam.x=lerp(G.cam.x,tx,.09*f);G.cam.y=lerp(G.cam.y,ty,.09*f);
+  }
+  /* 顶栏/底栏轻量信息 */
+  const left=G.shields.length?Math.max(0,(G.shields[G.shields.length-1].until-G.t)/1000):0;
+  const tt=left>0?'护 '+left.toFixed(1)+'s':'';
+  if(tt!==G.timerTxt){$('#gTimer').textContent=tt;G.timerTxt=tt;}
+  if(G.t>G.tipUntil){const el=$('#gTip');if(el.textContent!==DEFAULT_TIP)el.textContent=DEFAULT_TIP;}
+}
+function fire(e){
+  const c=e.cfg,a=e.warnAngle;
+  SFX.fire();if(!G.firstShotAt)G.firstShotAt=G.t;
+  const mk=(ang)=>({x:e.x,y:e.y+6,vx:Math.cos(ang)*c.bspeed,vy:Math.sin(ang)*c.bspeed,
+    r:5.6,trail:[],life:0});
+  if(c.type==='fan'&&c.angles){
+    G.bullets.push(mk(a-.17),mk(a+.17));
+  }else G.bullets.push(mk(a));
+}
+
+/* ---------------- 每帧渲染 ---------------- */
+function loop(t){
+  RAF=requestAnimationFrame(loop);
+  if(!G||!$('#scr-game').classList.contains('on'))return;
+  const dt=clamp(t-(G.lastT||t),0,48);G.lastT=t;
+  if(!PAUSED&&G.state==='play')update(dt);
+  render();
+}
+function render(){
+  if(!G||!GC)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  GC.setTransform(dpr,0,0,dpr,0,0);
+  GC.clearRect(0,0,VIEW.w,VIEW.h);
+  GC.save();GC.translate(-G.cam.x,-G.cam.y);
+  paperBg(GC,0,0,G.map.w,G.map.h,700+G.n*13);
+  drawDoodlesGC();drawTracesGC();drawShieldsGC();drawTargetGC();
+  drawFoodsGC();drawBombsGC();drawBulletsGC();drawEnemiesGC();
+  drawPlayerGC();drawActiveGC();drawParticlesGC();
+  GC.restore();
+  drawEdgeHintsGC();
+}
+function drawDoodlesGC(){
+  const w=G.map.w,h=G.map.h;
+  [[28,34,0],[w-32,38,2],[30,h-38,3],[w-38,h-44,0],[w-30,26,1]].forEach((d,i)=>doodle(GC,d[0],d[1],d[2],900+i*.7,i%2?-.13:.15));
+}
+function drawTracesGC(){
+  for(const tr of G.traces)H.poly(GC,tr.pts,{color:'#2E8B8630',lw:1.6,seed:702,close:true,double:false,amp:.7});
+}
+function drawShieldsGC(){
+  for(const sh of G.shields){
+    H.poly(GC,sh.pts,{fill:'#2E8B8616',color:TEAL,lw:3.2,seed:710,close:true,amp:.8});
+    GC.setLineDash([3,7]);
+    H.poly(GC,sh.pts,{color:TEAL,lw:1.6,seed:711,close:true,double:false,amp:.4});
+    GC.setLineDash([]);
+    const c=centroid(sh.pts),left=Math.max(0,(sh.until-G.t)/1000);
+    GC.font='bold 13px KaiTi, serif';GC.fillStyle=TEAL;GC.textAlign='center';
+    GC.fillText('保护 '+left.toFixed(1)+'s',c.x,c.y-3);
+  }
+}
+function drawTargetGC(){
+  const t=G.target;
+  GC.setLineDash([6,6]);
+  H.circle(GC,t.x,t.y,33,{color:BRICK,lw:1.9,seed:720,double:false,amp:.6});
+  GC.setLineDash([]);
+  H.line(GC,{x:t.x-34,y:t.y-28},{x:t.x-34,y:t.y-56},{lw:2,seed:721,amp:.4});
+  H.poly(GC,[{x:t.x-34,y:t.y-56},{x:t.x-9,y:t.y-52},{x:t.x-34,y:t.y-43}],{fill:YEL,lw:2,seed:722,close:true});
+  drawIcon(GC,t.x,t.y,'duck',t.got?.8:1.15);
+  GC.font='12px KaiTi, serif';GC.fillStyle=MUTED;GC.textAlign='center';GC.fillText('目标 · 鸭舌',t.x,t.y+47);
+  if(t.got){
+    GC.save();GC.translate(t.x+26,t.y-26);GC.rotate(-.28);
+    GC.strokeStyle=BRICK;GC.lineWidth=2.2;
+    GC.strokeRect(-10,-10,20,20);
+    GC.font='bold 14px KaiTi, serif';GC.fillStyle=BRICK;GC.textAlign='center';GC.fillText('收',0,5);
+    GC.restore();
+  }
+}
+function drawFoodsGC(){
+  for(const fd of G.foods){
+    if(fd.got){GC.save();GC.globalAlpha=.22;drawIcon(GC,fd.x,fd.y,fd.kind,.8);GC.restore();}
+    else drawIcon(GC,fd.x,fd.y,fd.kind,1);
+  }
+}
+function drawBombsGC(){
+  for(const bm of G.bombs){
+    if(bm.state==='done')continue;
+    if(bm.state==='blink'){
+      GC.save();GC.globalAlpha=Math.floor(G.t/110)%2?.38:1;
+      GC.setLineDash([6,6]);
+      H.circle(GC,bm.x,bm.y,68,{fill:'#C74B3214',color:BRICK,lw:2.2,seed:730,double:false,amp:.8});
+      GC.setLineDash([]);GC.restore();
+      GC.font='12px KaiTi, serif';GC.fillStyle=BRICK;GC.textAlign='center';GC.fillText('要炸啦',bm.x,bm.y-74);
+    }
+    drawIcon(GC,bm.x,bm.y,'bomb',1);
+  }
+}
+function drawBulletsGC(){
+  for(const b of G.bullets){
+    GC.save();
+    for(let i=0;i<b.trail.length;i++){
+      const q=b.trail[i];GC.globalAlpha=(i+1)/b.trail.length*.3;
+      H.circle(GC,q.x,q.y,b.r*(.4+i/b.trail.length*.55),{fill:BRICK,stroke:false,seed:740+i,amp:.4});
+    }
+    GC.globalAlpha=1;
+    H.circle(GC,b.x,b.y,b.r,{fill:BRICK,color:INK,lw:1.7,seed:750});
+    H.circle(GC,b.x-b.r*.3,b.y-b.r*.3,1.5,{fill:'#FFFDF5',stroke:false,seed:751,amp:.2});
+    GC.restore();
+  }
+}
+function drawEnemiesGC(){
+  G.enemies.forEach((e,i)=>{
+    const frozen=e.frozen>G.t;
+    if(e.warnAt){
+      const a=e.warnAngle;
+      GC.save();GC.globalAlpha=.5;GC.setLineDash([8,7]);
+      H.line(GC,{x:e.x,y:e.y+4},{x:e.x+Math.cos(a)*215,y:e.y+4+Math.sin(a)*215},
+        {lw:2,color:BRICK,double:false,seed:760+i,amp:.4});
+      GC.setLineDash([]);GC.restore();
+    }
+    if(frozen){
+      GC.setLineDash([4,5]);
+      H.circle(GC,e.x,e.y-6,44,{fill:'#A7C7D72b',color:BLUE,lw:2,seed:765+i,double:false});
+      GC.setLineDash([]);
+      GC.font='13px KaiTi, serif';GC.fillStyle='#6C8B9C';GC.textAlign='center';GC.fillText('z z Z',e.x,e.y-62);
+    }
+    drawPerson(GC,e.x,e.y,.82,Object.assign({},LOOK_ENEMY,{expr:frozen?'dizzy':'smirk',warn:!!e.warnAt}));
+  });
+}
+function drawPlayerGC(){
+  const p=G.player;
+  H.ellipse(GC,p.x,p.y+24,16,4,{fill:'#00000014',stroke:false,seed:770,amp:.3});
+  if(G.shields.some(sh=>polyHit(p,sh.pts)))
+    H.circle(GC,p.x,p.y-8,40,{fill:'#2E8B8610',color:TEAL,lw:2,seed:771,double:false});
+  if(p.invuln>0&&Math.floor(p.invuln/90)%2===0)GC.globalAlpha=.45;
+  /* 与首页完全一致：抱吉他、忧伤文艺脸（受伤/通关时才换成状态表情） */
+  drawGuitarist(GC,p.x,p.y,.9,{seed:LOOK_PLAYER.seed,cloth:LOOK_PLAYER.cloth,
+    expr:p.expr==='blank'?'sad':p.expr});
+  GC.globalAlpha=1;
+}
+function drawActiveGC(){
+  if(!G.drawing||G.path.length<1)return;
+  const pts=thin(G.path,3.5);
+  if(pts.length>1)H.poly(GC,pts,{close:false,color:TEAL,lw:4.4,seed:780,amp:.55,double:false});
+  const s=G.startPt;
+  GC.setLineDash([4,4]);
+  H.circle(GC,s.x,s.y,10,{color:TEAL,lw:2,seed:781,double:false,amp:.3});
+  GC.setLineDash([]);
+  if(G.path.length>12&&dist(G.path[G.path.length-1],s)<34){
+    H.circle(GC,s.x,s.y,15,{fill:'#2E8B8622',color:TEAL,lw:2.4,seed:782,double:false});
+    GC.font='13px KaiTi, serif';GC.fillStyle=TEAL;GC.textAlign='center';GC.fillText('回这儿合上',s.x,s.y-23);
+  }
+}
+function drawParticlesGC(){
+  for(const p of G.particles){
+    GC.save();GC.globalAlpha=Math.max(0,p.life);
+    if(p.paper){GC.translate(p.x,p.y);GC.rotate(p.life*4);
+      GC.fillStyle=p.color;GC.strokeStyle=INK;GC.lineWidth=1;
+      GC.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2);GC.strokeRect(-p.r,-p.r*.6,p.r*2,p.r*1.2);}
+    else{H.circle(GC,p.x,p.y,p.r,{fill:p.color,stroke:false,seed:790+p.r,amp:.2});}
+    GC.restore();
+  }
+}
+function drawEdgeHintsGC(){
+  const hint=(p,label,color)=>{
+    if(p.x<G.cam.x+16||p.x>G.cam.x+VIEW.w-16||p.y<G.cam.y+16||p.y>G.cam.y+VIEW.h-16){
+      const vx=clamp(p.x-G.cam.x,20,VIEW.w-20),vy=clamp(p.y-G.cam.y,24,VIEW.h-24);
+      H.poly(GC,[{x:vx,y:vy-8},{x:vx+7,y:vy+4},{x:vx-7,y:vy+4}],{fill:color,lw:1.6,seed:800,close:true});
+      GC.font='11px KaiTi, serif';GC.fillStyle=INK;GC.textAlign='center';GC.fillText(label,vx,vy+17);
+    }
+  };
+  if(!G.target.got)hint(G.target,'鸭舌',YEL);
+  G.enemies.forEach((e,i)=>{if(e.frozen<=G.t)hint(e,'nana',BRICK);});
+}
+
+/* =====================================================================
+   页面流程 / 存档 / 衣橱 / 收藏 / 结果
+   ===================================================================== */
+let BRIEF_N=1,BG_PAUSE=false;
+const CATALOG=[{k:'duck',n:'鸭舌'}];
+function go(id){
+  $$('.screen').forEach(s=>s.classList.remove('on'));
+  const sc=$('#scr-'+id);if(sc)sc.classList.add('on');
+  if(id!=='game'){
+    $('#ov-pause').classList.remove('on');$('#ov-result').classList.remove('on');PAUSED=false;
+  }
+  if(id==='home')renderHome();
+  if(id==='levels')renderLevels();
+  if(id==='wardrobe')renderWardrobe();
+  if(id==='game')setTimeout(resizeGame,0);
+}
+function renderHome(){
+  const L=LEVELS[clamp(SAVE.unlocked,1,LEVELS.length)-1];
+  $('#homeLevel').textContent='当前：第 '+SAVE.unlocked+' 关';
+  $('#homePoints').textContent='点心 '+SAVE.points+' · 鸭舌 '+SAVE.duck;
+  drawHomeScene();
+}
+function renderLevels(){
+  $('#lvCount').textContent='已过 '+SAVE.cleared.length+'/'+LEVELS.length;
+  $('#levelList').innerHTML=LEVELS.map((L,i)=>{
+    const n=i+1,locked=n>SAVE.unlocked,cleared=SAVE.cleared.indexOf(n)>=0;
+    return '<div class="card lv'+(locked?' locked':'')+(cleared?' cleared':'')+'"'
+      +(locked?'':' data-act="brief" data-n="'+n+'"')+'>'
+      +'<div class="no">'+n+'</div><div class="info"><div class="nm">第 '+n+' 关</div>'
+      +'<div class="ds">'+L.tag+' · '+(L.enemies.length?L.enemies.length+' 位 nana':'没有 nana，安心练习')
+      +(L.bombs.length?' · 有炸弹':'')+(L.hidden.length?' · 藏了东西':'')+'</div></div>'
+      +'<div class="badge">'+(locked?'未解锁':(cleared?'已过关':'出发'))+'</div></div>';
+  }).join('');
+}
+function openBrief(n){
+  BRIEF_N=clamp(n,1,LEVELS.length);
+  const L=LEVELS[BRIEF_N-1];
+  const atk=BRIEF_N===1?'无炮弹':(BRIEF_N===2?'慢速直线弹 · 有明显预警':
+    (BRIEF_N>=9?'直线弹 + 预告瞄准弹':'不同角度的直线弹'));
+  const extra=[L.foods.length?'点心':'',L.hidden.length?'隐藏礼物':'',L.bombs.length?'炸弹':''].filter(Boolean).join(' / ')||'无';
+  let html='<div class="tape" style="top:-12px;left:38%"></div>';
+  html+='<div class="bname">第 '+BRIEF_N+' 关</div>';
+  html+='<div class="mini" style="margin:2px 0 12px">'+L.tag+'</div>';
+  html+='<div class="brow"><span>nana</span><b>'+(L.enemies.length?L.enemies.length+' 位':'没有，安心练习')+'</b></div>';
+  html+='<div class="brow"><span>攻击</span><b>'+atk+'</b></div>';
+  html+='<div class="brow"><span>通关目标</span><b>圈住鸭舌（小零食）</b></div>';
+  html+='<div class="brow"><span>纸面上的额外</span><b>'+extra+'</b></div>';
+  /* 游戏规则只在第 1 关讲 */
+  if(BRIEF_N===1)html+='<div class="bubble">'+L.tip+'</div>';
+  $('#briefCard').innerHTML=html;
+  go('brief');
+}
+function renderCollection(){/* 已并入零食柜 */}
+/* 通关语录：随机出一句，不重复，全部用完后再洗牌重来 */
+const QUOTES=[
+ '我是被宣判的人，我能去哪儿啊，我画地为牢。',
+ '我等这一刻等了十五年了。',
+ '今天你想要我命，都给你。',
+ '你对我的所有指控，我也都收到了。',
+ '我根本无法面对站在我绝对对立面的人是你。',
+ '你的所有善良，所有天真，都给那些对你有所图的人了。',
+ '我的心结就是她有一个心结。',
+ '我是随时都可以扔掉的那颗棋。',
+ '很长一段时间我非常铁石心肠。',
+ '以前我不爱吃零食。',
+ '我愿意和你一起浪费时间。',
+ '这是你的生活，不是我的生活，但因为有你，我也有了这样的生活。',
+ '世间安得两全法，不负少年不负卿。',
+ '你就像是我愿望清单里面，多出来的一份礼物。',
+ '感谢我的人生你曾出现过。',
+ '当年一起把梦做发光的人啊，你在哪还好吗。',
+ '不再追问谁错了，不再纠结谁哭了。',
+ '终点未至，后会友期。',
+ '记得那时我俩月光下慢慢聊。',
+ '我要的坚强，不是谁的肩膀。',
+ '我要的飞翔，不是借双翅膀。',
+ '用旅途的孤单，来收获成长。',
+ '让泪水流回心里，灌溉梦想开出奇迹。',
+ '长大以后，现在的我，忘记了快乐。',
+ '懵懂的岁月中，只收藏了简单的笑脸。',
+ '让时钟停在，那年的夏天。',
+ '忘不了就别忘了。',
+ '真正的告别没有长亭古道。',
+ '借一段时光，好好相逢一场。'
+];
+function pickQuote(){
+  if(!SAVE.usedQuotes)SAVE.usedQuotes=[];
+  if(SAVE.usedQuotes.length>=QUOTES.length)SAVE.usedQuotes=[];
+  const avail=[];
+  for(let i=0;i<QUOTES.length;i++)if(SAVE.usedQuotes.indexOf(i)<0)avail.push(i);
+  const i=avail[Math.floor(Math.random()*avail.length)];
+  SAVE.usedQuotes.push(i);save();
+  return QUOTES[i];
+}
+function showResult(ok,why,reason){
+  let html='';
+  if(ok){
+    html+='<div class="seal">闯关成功</div><div class="ot">第 '+G.n+' 关</div>';
+    html+='<div class="quote">「'+pickQuote()+'」</div>';
+    html+='<div class="od">圈住啦，鸭舌收进口袋。</div>';
+  }else{
+    html+='<div class="ot" style="color:'+BRICK+'">失 败</div>';
+  }
+  const loot=[];
+  if(ok){
+    if(G.loot.duck)loot.push('鸭舌 ×1');
+    if(G.loot.points)loot.push('点心 +'+G.loot.points);
+    html+='<div class="loot">'+(loot.length?loot.map(x=>'<span>'+x+'</span>').join(''):'<span>本局还没圈到东西</span>')+'</div>';
+  }
+  html+='<div class="foot">';
+  if(ok&&G.n<LEVELS.length)html+='<button class="btn primary" data-act="next">下一关 →</button><button class="btn" data-act="restart">再画一次</button>';
+  else if(ok)html+='<button class="btn primary" data-act="levels">看看关卡小簿</button>';
+  else html+='<button class="btn primary" data-act="restart">重新开始</button>';
+  html+='</div><div class="foot"><button class="btn small ghost" data-act="levels">回关卡页</button>'
+    +'<button class="btn small ghost" data-act="wardrobe">去零食柜看看</button></div>';
+  $('#resultCard').innerHTML=html;
+  $('#ov-result').classList.add('on');
+  renderHome();
+}
+function togglePause(){
+  if(!G||G.state!=='play')return;
+  PAUSED=true;$('#ov-pause').classList.add('on');
+}
+function resumeGame(){
+  PAUSED=false;if(G)G.lastT=now();
+  $('#ov-pause').classList.remove('on');
+  if(BG_PAUSE){toast('欢迎回来，敌人一直停着呢');BG_PAUSE=false;}
+}
+function updateSfxBtn(){$('#sfxbtn').textContent=SAVE.muted?'♪ 声音关':'♪ 声音开';}
+
+/* ---------------- 事件 ---------------- */
+document.addEventListener('click',function(e){
+  const el=e.target.closest?e.target.closest('[data-act]'):null;
+  if(!el)return;
+  const a=el.dataset.act;
+  if(a!=='mute')SFX.tap();
+  switch(a){
+    case 'continue':openBrief(SAVE.unlocked);break;
+    case 'levels':go('levels');break;
+    case 'brief':openBrief(+el.dataset.n);break;
+    case 'start':startLevel(BRIEF_N);break;
+    case 'home':go('home');break;
+    case 'wardrobe':go('wardrobe');break;
+    case 'pause':togglePause();break;
+    case 'resume':resumeGame();break;
+    case 'restart':startLevel(G?G.n:BRIEF_N);break;
+    case 'next':startLevel(Math.min(LEVELS.length,G.n+1));break;
+    case 'mute':SAVE.muted=!SAVE.muted;save();updateSfxBtn();if(!SAVE.muted)SFX.tap();break;
+  }
+});
+const GCV=$('#gameCv');
+GCV.addEventListener('pointerdown',onDown,{passive:false});
+GCV.addEventListener('pointermove',onMove,{passive:false});
+GCV.addEventListener('pointerup',onUp);
+GCV.addEventListener('pointercancel',onUp);
+window.addEventListener('resize',function(){
+  if($('#scr-game').classList.contains('on'))resizeGame();
+});
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden&&G&&G.state==='play'&&!PAUSED&&$('#scr-game').classList.contains('on')){
+    BG_PAUSE=true;togglePause();
+  }
+});
+/* 阻止游戏页橡皮筋 / 双击缩放 */
+document.addEventListener('touchmove',function(e){
+  if($('#scr-game').classList.contains('on')&&e.target.closest('#scr-game'))e.preventDefault();
+},{passive:false});
+
+/* ---------------- 启动 ---------------- */
+updateSfxBtn();go('home');
+
+</script>
+</body>
+</html>
