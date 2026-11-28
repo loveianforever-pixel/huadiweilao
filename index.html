@@ -300,37 +300,43 @@ const LEVELS=[
  {n:5,name:'双影野餐会',tag:'中',map:[440,730],enemies:[
    E(110,120,{type:'straight',move:'drift',speed:.55,interval:2700,warn:900,bspeed:2.0,angle:1.25}),
    E(330,120,{type:'straight',move:'drift',speed:.55,interval:2700,warn:900,bspeed:2.0,angle:1.89,offset:1300})],target:[220,375],
-  foods:[[100,470,'tea'],[340,300,'croissant']],bombs:[],hidden:[],
-  tip:'两位 nana 从两个方向轮流来信。先看清哪边要发射，再决定从哪儿起笔。',newRule:''},
+  foods:[[100,470,'tea'],[340,300,'croissant']],bombs:[[340,600]],hidden:[],
+  tip:'两位 nana 从两个方向轮流来信，地上还埋了炸弹，别把圈画到它头上。',newRule:''},
  {n:6,name:'纸飞机转角',tag:'中',map:[470,770],enemies:[
    E(120,120,{type:'aim',move:'drift',speed:.6,interval:2900,warn:950,bspeed:2.15}),
-   E(350,140,{type:'fan',move:'drift',speed:.6,interval:2600,warn:900,bspeed:2.15,angles:[1.3,1.75,2.1],offset:1200})],target:[235,400],
-  foods:[[95,520,'candy'],[370,340,'gift']],bombs:[],hidden:[],
+   E(350,140,{type:'fan',move:'drift',speed:.6,interval:2600,warn:900,bspeed:2.15,angles:[1.3,1.75,2.1],offset:1200}),
+   E(240,115,{type:'straight',move:'drift',speed:.6,interval:2500,warn:900,bspeed:2.1,angle:1.57,offset:2100})],target:[235,400],
+  foods:[[95,520,'candy'],[370,340,'gift']],bombs:[[120,640]],hidden:[],
   tip:'纸面变大了，镜头会跟着小人轻轻挪。炮弹也快了一点点，圈画得利索些。',newRule:''},
  {n:7,name:'藏糖果的下午',tag:'中',map:[490,800],enemies:[
    E(130,120,{type:'aim',move:'roam',speed:.7,interval:2700,warn:900,bspeed:2.2}),
-   E(360,140,{type:'fan',move:'drift',speed:.6,interval:2400,warn:850,bspeed:2.2,angles:[1.2,1.65,2.05],offset:1100})],target:[245,420],
-  foods:[[100,560,'cake']],bombs:[[370,470]],hidden:[[150,300,'sticker']],
+   E(360,140,{type:'fan',move:'drift',speed:.6,interval:2400,warn:850,bspeed:2.2,angles:[1.2,1.65,2.05],offset:1100}),
+   E(250,110,{type:'straight',move:'drift',speed:.65,interval:2500,warn:850,bspeed:2.15,angle:1.57,offset:2200})],target:[245,420],
+  foods:[[100,560,'cake']],bombs:[[370,470],[430,660]],hidden:[[150,300,'sticker']],
   tip:'听说纸上藏了东西，圈到才会揭晓。另外那个黑乎乎的小圆球是炸弹礼物，圈进去会「砰」一下，站太近要掉一颗心。',
   newRule:'新规则：圈到炸弹 → 闪烁预警 → 爆炸，范围内只掉一颗心。'},
  {n:8,name:'追风小队',tag:'中到大',map:[520,840],enemies:[
    E(120,120,{type:'straight',move:'roam',speed:.8,interval:2400,warn:800,bspeed:2.35,angle:1.3}),
    E(260,100,{type:'aim',move:'drift',speed:.7,interval:2600,warn:850,bspeed:2.3,offset:800}),
-   E(400,130,{type:'straight',move:'roam',speed:.8,interval:2400,warn:800,bspeed:2.35,angle:1.9,offset:1600})],target:[260,450],
-  foods:[[95,620,'strawberry'],[420,560,'tea']],bombs:[[150,380]],hidden:[],
+   E(400,130,{type:'straight',move:'roam',speed:.8,interval:2400,warn:800,bspeed:2.35,angle:1.9,offset:1600}),
+   E(320,115,{type:'fan',move:'drift',speed:.75,interval:2500,warn:800,bspeed:2.3,angles:[1.35,1.6,1.85],offset:2400})],target:[260,450],
+  foods:[[95,620,'strawberry'],[420,560,'tea']],bombs:[[150,380],[440,700]],hidden:[],
   tip:'三个人一起追着跑。要是能把某位圈进圈里，他会愣住一会儿，趁机喘口气。',newRule:''},
  {n:9,name:'月光纸剧场',tag:'大',map:[550,880],enemies:[
    E(130,120,{type:'aim',move:'roam',speed:.8,interval:2500,warn:850,bspeed:2.4}),
    E(275,110,{type:'fan',move:'drift',speed:.7,interval:2300,warn:800,bspeed:2.4,angles:[1.2,1.6,2.0],offset:700}),
-   E(420,130,{type:'aim',move:'roam',speed:.8,interval:2600,warn:850,bspeed:2.4,offset:1500})],target:[275,470],
-  foods:[[100,650,'croissant'],[450,600,'candy']],bombs:[[170,400],[400,380]],hidden:[[330,300,'food']],
+   E(420,130,{type:'aim',move:'roam',speed:.8,interval:2600,warn:850,bspeed:2.4,offset:1500}),
+   E(480,500,{type:'straight',move:'roam',speed:.75,interval:2500,warn:800,bspeed:2.35,angle:3.05,offset:2400})],target:[275,470],
+  foods:[[100,650,'croissant'],[450,600,'candy']],bombs:[[170,400],[400,380],[280,650]],hidden:[[330,300,'food']],
   tip:'瞄准弹会先画一条虚线指着小人，看到线就别沿着那条路起笔。换个方向绕过去。',newRule:'新规则：预告瞄准弹 —— 虚线指哪，炮弹就往哪飞。'},
  {n:10,name:'星星收件人',tag:'大',map:[580,920],enemies:[
    E(120,120,{type:'straight',move:'roam',speed:.9,interval:2200,warn:750,bspeed:2.55,angle:1.25}),
    E(240,100,{type:'aim',move:'drift',speed:.8,interval:2400,warn:800,bspeed:2.5,offset:600}),
    E(360,110,{type:'fan',move:'roam',speed:.85,interval:2200,warn:750,bspeed:2.55,angles:[1.25,1.6,1.95],offset:1200}),
-   E(470,135,{type:'straight',move:'drift',speed:.8,interval:2300,warn:780,bspeed:2.5,angle:1.95,offset:1800})],target:[290,500],
-  foods:[[100,700,'gift'],[470,660,'cake'],[180,300,'tea']],bombs:[[400,430]],hidden:[[330,360,'sticker']],
+   E(470,135,{type:'straight',move:'drift',speed:.8,interval:2300,warn:780,bspeed:2.5,angle:1.95,offset:1800}),
+   E(70,520,{type:'aim',move:'roam',speed:.75,interval:2600,warn:850,bspeed:2.45,offset:900}),
+   E(515,545,{type:'straight',move:'roam',speed:.75,interval:2400,warn:800,bspeed:2.45,angle:3.14,offset:1500})],target:[290,500],
+  foods:[[100,700,'gift'],[470,660,'cake'],[180,300,'tea']],bombs:[[400,430],[120,220],[500,320],[220,700]],hidden:[[330,360,'sticker']],
   tip:'最后一页啦。四面八方都有来信，稳住，先护好自己，再把鸭舌圈进来。',newRule:''}
 ];
 
@@ -868,7 +874,7 @@ function endLoop(){
     ctx.fillText('把零食柜里的鸭舌，全都送给你',W*.5,gy+96);
   }
   /* 说那句话：打字机对话框 */
-  const line='嘿，好久不见。';
+  const line='鸭舌都给你了，我的答案呢？';
   const bubbleAt=700+N*260+300;
   if(e>bubbleAt){
     const nch=Math.min(line.length,Math.floor((e-bubbleAt)/130)+1);
